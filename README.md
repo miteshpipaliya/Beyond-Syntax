@@ -15,6 +15,15 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). No environment file, cloud account, database server or API key is needed. Explore demo opens Maya. Start fresh keeps other learners intact. Click **Local demo** in the app to switch identities, load the 50-day reward scenario, simulate a failed chat send or reset all local data. Reset affects every tab on that origin.
 
+### Check startup after an update
+
+Stop the existing server with Ctrl+C. From your checkout on `main`, run `git pull --ff-only origin main` and restart with `npm run dev`. Use `npm ci` first if dependencies are missing or the lockfile changed. In Chrome open [localhost:3000](http://localhost:3000) and press Ctrl+Shift+R.
+
+- The landing page should show **Every level earned.** even before local storage is ready. Interactive lessons require JavaScript.
+- Choose **Start fresh**, enter a display name and create a local profile. Refresh the roadmap and open Home to confirm your name is still there.
+- If opening or reading the local database takes longer than 3.5 seconds, the app shows **Memory only**. Changes in that session are temporary. Copy any new work before refreshing. Close other tabs for this site, check browser storage permissions and reload to retry. Clearing site data would remove saved work.
+- If the page still shows the old loading screen, try a private window to isolate cached files and extensions. That window has separate local data.
+
 ## Try a lesson with two tabs
 
 1. In tab A choose **Start fresh**, enter a fictional name, choose Rust and create the profile. Try **Ownership and moves** on the map. Its prerequisite takes you to **Borrow a String**.

@@ -83,9 +83,14 @@ function Logo() {
     </Link>
   );
 }
-function Landing() {
-  const { d } = useApp(),
-    reduce = useReducedMotion(),
+function Landing({
+  learner,
+  sampleHandle = "maya",
+}: {
+  learner?: User;
+  sampleHandle?: string;
+}) {
+  const reduce = useReducedMotion(),
     words = brand.tagline.split(" ");
   return (
     <div className="landing">
@@ -104,7 +109,7 @@ function Landing() {
       </header>
       <div className="hero">
         <motion.div
-          initial={reduce ? false : { opacity: 0.5, y: 8 }}
+          initial={!learner || reduce ? false : { opacity: 0.92, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
         >
           <div className="eyebrow">
@@ -137,7 +142,7 @@ function Landing() {
           View all <ArrowRight size={16} />
         </Link>
       </div>
-      <Tracks />
+      <JourneyTiles learner={learner} />
       <section>
         <h2>How you progress</h2>
         <div className="grid">
@@ -152,7 +157,7 @@ function Landing() {
             </div>
           ))}
         </div>
-        <Link to={"/passport/" + d.users.maya.handle} className="btn">
+        <Link to={"/passport/" + sampleHandle} className="btn">
           Explore a sample Passport →
         </Link>
       </section>
@@ -160,7 +165,9 @@ function Landing() {
   );
 }
 export function Tracks() {
-  const { u } = useApp();
+  return <JourneyTiles learner={useApp().u} />;
+}
+function JourneyTiles({ learner }: { learner?: User }) {
   return (
     <div className="grid">
       {paths.map((p, i) => {
@@ -181,7 +188,10 @@ export function Tracks() {
             </div>
             <h3>{p.name}</h3>
             <small>
-              {Object.keys(u.passes).filter((k) => k.startsWith(p.id)).length} /
+              {learner
+                ? Object.keys(learner.passes).filter((k) => k.startsWith(p.id))
+                    .length + " / "
+                : ""}
               6 sample checkpoints
             </small>
           </Link>
@@ -328,12 +338,32 @@ function Finder() {
     </>
   );
 }
-export default function App() {
+export default function App({ landing }: { landing: boolean }) {
   const { db, who, memory } = useBoot();
-  return db ? (
-    <Shell key={who} memory={memory} />
-  ) : (
-    <main role="status">Opening {brand.name}…</main>
+  if (db) return <Shell key={who} memory={memory} />;
+  // Keep public links usable even before the browser finishes loading the app.
+  return (
+    <>
+      <noscript>
+        <p>
+          Enable JavaScript and reload to use interactive lessons and local
+          profiles.
+        </p>
+      </noscript>
+      {landing ? (
+        <Landing />
+      ) : (
+        <main>
+          <h1>{brand.name}</h1>
+          <p role="status">Loading your local profile…</p>
+          <a href="/">Return to the start page →</a>
+          <p>
+            If this screen stays open, check that JavaScript is enabled and
+            refresh the page.
+          </p>
+        </main>
+      )}
+    </>
   );
 }
 function Shell({ memory }: { memory: boolean }) {
@@ -506,7 +536,7 @@ function Shell({ memory }: { memory: boolean }) {
   return (
     <>
       {!page ? (
-        <Landing />
+        <Landing learner={u} sampleHandle={d.users.maya.handle} />
       ) : (
         <div
           className={

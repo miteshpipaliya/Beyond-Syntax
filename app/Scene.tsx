@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { go } from "./store";
+import { Link } from "./store";
 const curve =
   "M 82 469 C 133 398 402 473 434 384 S 92 352 129 273 S 455 246 410 160 S 226 143 282 64";
 export function Scene({ preview = false }: { preview?: boolean }) {
@@ -137,9 +137,9 @@ export function Scene({ preview = false }: { preview?: boolean }) {
         <Runner />
       </span>
       {preview && (
-        <button className="sceneLabel" onClick={() => go("/learn/rust/0")}>
+        <Link className="btn sceneLabel" to="/learn/rust/0">
           01　Rust foundations　↗
-        </button>
+        </Link>
       )}
     </div>
   );

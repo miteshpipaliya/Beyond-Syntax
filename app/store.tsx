@@ -62,21 +62,88 @@ async function update(change?: Mutation, actor = who) {
   change?.(db, db.users[actor] || db.users.maya);
   emit();
 }
-async function boot() {
+// A stalled IndexedDB request never rejects on its own. Bound both open and
+// the first transaction, and keep late results out of the active session.
+const startupLimitMs = 3500;
+async function loadInitialState(signal: AbortSignal): Promise<DB> {
+  const connection = await connect();
+  if (signal.aborted) {
+    connection.close();
+    throw signal.reason;
+  }
   try {
-    who = sessionStorage.getItem("learner") || "maya";
-    store = await connect();
+    const tx = connection.transaction("state", "readwrite");
+    const cancel = () => {
+      try {
+        tx.abort();
+      } catch {
+        /* The transaction already finished. */
+      }
+      connection.close();
+    };
+    signal.addEventListener("abort", cancel, { once: true });
+    try {
+      const existing: DB | undefined = await tx.store.get("data");
+      const snapshot = existing ?? seed();
+      if (!existing) await tx.store.put(snapshot, "data");
+      await tx.done;
+      signal.throwIfAborted();
+      store = connection;
+      return snapshot;
+    } catch (error) {
+      // An aborted request and its transaction can both reject.
+      void tx.done.catch(() => {});
+      throw error;
+    } finally {
+      signal.removeEventListener("abort", cancel);
+    }
+  } catch (error) {
+    connection.close();
+    throw error;
+  }
+}
+
+function listenForUpdates() {
+  try {
     if (typeof BroadcastChannel !== "undefined") {
       channel = new BroadcastChannel("road-sync");
       channel.onmessage = () => void update();
-    } else
-      window.addEventListener("storage", (e) => {
-        if (e.key === "revision") void update();
-      });
+      return;
+    }
+  } catch {
+    /* Use storage events when channels are unavailable. */
+  }
+  window.addEventListener("storage", (e) => {
+    if (e.key === "revision") void update();
+  });
+}
+
+async function boot() {
+  try {
+    who = sessionStorage.getItem("learner") || "maya";
+  } catch {
+    /* The tab can still use IndexedDB. */
+  }
+
+  const controller = new AbortController();
+  let timer: number | undefined;
+  try {
+    const deadline = new Promise<never>((_, reject) => {
+      timer = window.setTimeout(() => {
+        controller.abort();
+        reject(controller.signal.reason);
+      }, startupLimitMs);
+    });
+    db = await Promise.race([loadInitialState(controller.signal), deadline]);
+    listenForUpdates();
   } catch {
     memory = true;
+    db = seed();
+  } finally {
+    window.clearTimeout(timer);
   }
-  await update(() => {});
+  if (!Object.hasOwn(db.users, who)) who = "maya";
+  emit();
 }
 export function useBoot() {
   useSyncExternalStore(
@@ -114,7 +181,7 @@ export function Link({
       href={to}
       {...props}
       onClick={(e) => {
-        if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        if (db && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
           e.preventDefault();
           go(to);
         }
