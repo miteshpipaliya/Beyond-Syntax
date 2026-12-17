@@ -1,0 +1,416 @@
+.shell.rustportShell:not(.compact) {
+  --rail: 78px;
+}
+.rustportShell {
+  background: #111416;
+}
+.rustportShell aside {
+  background: #111416;
+  border-color: #32383a;
+  padding: 10px 8px;
+  align-items: center;
+}
+.rustportShell aside .logo {
+  font-size: 0;
+  margin: 0 0 12px;
+}
+.shell.rustportShell:not(.compact) aside .logo {
+  font-size: 0;
+  padding: 6px;
+  margin: 0 0 12px;
+}
+.rustportShell aside .logo .mark {
+  width: 32px;
+  height: 32px;
+}
+.rustportShell aside .nav {
+  justify-content: center;
+  width: 52px;
+  height: 48px;
+  padding: 8px;
+}
+.rustportShell aside .nav span,
+.rustportShell aside .nav b {
+  display: none;
+}
+.rustportShell aside .nav.active {
+  color: #c0f600;
+  border: 1px solid #b7ec00;
+}
+.rustportShell .body header {
+  height: 58px;
+  background: #111416;
+  color: #f3f4f2;
+  border-color: #303639;
+  padding: 0 18px;
+  gap: 10px;
+}
+.rpBrand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.rpBrand strong {
+  font-size: 23px;
+}
+.rpBrand span {
+  background: #ff8500;
+  color: #17110a;
+  border-radius: 12px;
+  padding: 5px 11px;
+  font-weight: 700;
+}
+.rpBrand small {
+  margin-left: auto;
+  color: #d2d7d4;
+  white-space: nowrap;
+}
+.rustportShell main {
+  padding: 0;
+  max-width: none;
+  gap: 0;
+  width: 100%;
+}
+.rustport {
+  position: relative;
+  color: #f1f3ef;
+  background: #15191c;
+  min-height: calc(100dvh - 58px);
+}
+.rpWorld {
+  height: calc(100dvh - 58px);
+  min-height: 360px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#e9b995, #86735f);
+  touch-action: none;
+}
+.rpToolbar {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 28px);
+}
+.rustport:has(> .rpList) .rpToolbar {
+  position: relative;
+  top: auto;
+  left: auto;
+  padding: 14px;
+  max-width: 100%;
+}
+.rustport button,
+.rpDialog button,
+.rpFallback a,
+.rpToolbar a {
+  color: #f2f4ef;
+  background: #181d20ef;
+  border: 1px solid #596268;
+}
+.rpToolbar a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 13px;
+  border-radius: 10px;
+}
+.rpToolbar button,
+.rpSkip {
+  gap: 7px;
+}
+.rpMarker {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -100%);
+  background: #15191bee;
+  border: 1px solid #ff8500;
+  border-radius: 12px;
+  padding: 4px;
+  box-shadow: 0 0 20px #e7760044;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.rpMarker a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  color: white;
+}
+.rpMarker:has(strong) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 190px;
+  padding: 10px;
+}
+.rpMarker small {
+  color: #d5d9d4;
+}
+.rpMarker a {
+  background: #baf000;
+  color: #142000;
+  border-radius: 9px;
+  margin-top: 5px;
+  font-weight: 700;
+}
+.rpMini {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: min(290px, 30%);
+  display: flex !important;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px !important;
+  border-radius: 18px !important;
+  overflow: hidden;
+  z-index: 2;
+}
+.rpMini svg {
+  width: 100%;
+  aspect-ratio: 1.55;
+  background: #087784;
+  border-radius: 12px;
+}
+.rpMini span {
+  padding: 6px;
+}
+.rpNotice,
+.rpSkip {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  bottom: 16px;
+}
+.rpNotice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: #171d20ef;
+  color: #c6f500;
+  border: 1px solid #a9d300;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+.rpSkip {
+  left: auto;
+  right: 18px;
+  bottom: 330px;
+}
+.rpLoading,
+.rpFallback {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #171d20;
+  color: white;
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+}
+.rpList {
+  padding: 18px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rpOverlay {
+  position: fixed;
+  inset: 0;
+  background: #080c12c9;
+  backdrop-filter: blur(15px);
+  z-index: 30;
+}
+.rpDialog {
+  position: fixed;
+  z-index: 31;
+  inset: 5vh 4vw;
+  background: #151a1d;
+  color: #f1f3ef;
+  border: 1px solid #637078;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 16px 60px #0008;
+}
+.rpDialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid #3d454a;
+}
+.rpDialogHead h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.rpMapLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr);
+  min-height: 0;
+  flex: 1;
+}
+.rpMapArea {
+  position: relative;
+  min-height: 230px;
+  background: #087784;
+  overflow: hidden;
+}
+.rpMapArea > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.rpMapArea [data-stop] {
+  cursor: pointer;
+}
+.rpMapTools {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.rpIndex {
+  overflow: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rpIndex > button {
+  justify-content: flex-start;
+  gap: 7px;
+  text-align: left;
+  flex-wrap: wrap;
+}
+.rpIndex small {
+  margin-left: auto;
+  color: #c2c9c9;
+}
+.rpIndex .rpSelected {
+  border-color: #ff8500;
+}
+.rpDetail {
+  padding: 12px;
+  background: #242b30;
+  border-radius: 12px;
+  color: #f1f3ef;
+}
+.rpDetail h2 {
+  margin: 5px 0;
+  font-size: 20px;
+}
+.rpDetail label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 38px;
+}
+.rpDetail button,
+.rpDetail a {
+  margin: 4px;
+}
+.rpDetail fieldset {
+  border: 1px solid #596268;
+}
+@media (max-width: 760px) {
+  .shell.rustportShell:not(.compact) {
+    --rail: 0px;
+  }
+  .rustportShell .body header {
+    height: 54px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .rpBrand {
+    gap: 5px;
+  }
+  .rpBrand strong {
+    font-size: 18px;
+  }
+  .rpBrand span {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+  .rpBrand small {
+    display: none;
+  }
+  .rustportShell .chip {
+    display: inline-flex;
+    font-size: 0;
+    gap: 0;
+    padding: 6px;
+  }
+  .rustportShell .chip i {
+    display: none;
+  }
+  .rustport {
+    min-height: calc(100dvh - 120px);
+  }
+  .rpWorld {
+    height: calc(100dvh - 120px);
+    min-height: 300px;
+  }
+  .rpMini {
+    width: 100px;
+    right: 8px;
+    bottom: 8px;
+    border-radius: 10px !important;
+  }
+  .rpMini svg {
+    display: none;
+  }
+  .rpMini span {
+    padding: 2px;
+    font-size: 12px;
+  }
+  .rpToolbar {
+    top: 6px;
+    left: 6px;
+    gap: 3px;
+  }
+  .rpToolbar button,
+  .rpToolbar a {
+    font-size: 12px;
+    min-height: 38px;
+    padding: 5px;
+  }
+  .rpDialog {
+    inset: 4vh 0 0;
+    border-radius: 18px 18px 0 0;
+  }
+  .rpMapLayout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 40% minmax(0, 1fr);
+  }
+  .rpMapArea {
+    min-height: 0;
+  }
+  .rpMapTools button {
+    min-height: 34px;
+    padding: 4px 8px;
+  }
+  .rpMarker {
+    white-space: normal;
+    text-align: center;
+    max-width: 180px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rustport *,
+  .rpDialog * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

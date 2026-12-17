@@ -11,16 +11,29 @@ test("illustrated demo, weekly plan, road selection and saved posts", async ({
   await expect(p.getByText("Welcome back, Mitesh")).toBeVisible();
   await expect(p.getByText("MiniKV", { exact: true })).toBeVisible();
   await p.getByText("Build a small CLI in Rust").click();
+  await expect(p.getByLabel("Weekly plan")).toHaveAttribute("value", "2");
   await p.reload();
   await expect(p.getByLabel("Weekly plan")).toHaveAttribute("value", "2");
   await p.getByText("Resume lesson").click();
-  await expect(p.locator(".lessonSide h2")).toHaveText("Ownership");
-  await p.locator("#n3").click();
-  await expect(p.getByText("Go to required level")).toBeVisible();
-  await p.getByLabel("Chapter", { exact: true }).selectOption("1");
-  await expect(p.locator("#n5")).toBeVisible();
+  await expect(p.getByRole("link", { name: "Start lesson" })).toHaveAttribute(
+    "href",
+    "/learn/rust/2",
+  );
+  await expect(p.getByText("03 · Ownership")).toBeVisible();
+  await p.getByRole("button", { name: "Route map", exact: true }).click();
+  const map = p.getByRole("dialog", { name: /Rustport/ });
+  await map
+    .getByRole("button", { name: /Result handling/ })
+    .last()
+    .click();
+  await expect(map.getByText("Go to required level")).toBeVisible();
+  await map.getByLabel("Chapter").selectOption("1");
+  await expect(
+    map.getByRole("button", { name: /Worker queues/ }).last(),
+  ).toBeVisible();
+  await p.keyboard.press("Escape");
   await p.getByText("List view").click();
-  await expect(p.locator(".list .station")).toHaveCount(6);
+  await expect(p.locator(".rpList button[id^=n]")).toHaveCount(6);
   await p.goto("/community");
   const post = p.locator(".discussion").first();
   await expect(post).toContainText("Why does borrowing");

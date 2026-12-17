@@ -33,7 +33,7 @@ test("normal startup hydrates the landing page and restores a local learner", as
   await page.getByRole("link", { name: "Start fresh" }).click();
   await page.getByLabel("Display name").fill("River");
   await page.getByText("Create local profile").click();
-  await expect(page.locator("#n0")).toBeVisible();
+  await expect(page.getByRole("region",{name:"Rustport learning route"})).toBeVisible();
   await page.goto("/home");
   await expect(page.getByText("Welcome back, River")).toBeVisible();
   await page.reload();
@@ -87,7 +87,7 @@ for (const phase of ["open", "read"] as const) {
       if (phase === "open") await page.getByText("Start fresh").click();
       await page.getByLabel("Display name").fill("Nova");
       await page.getByText("Create local profile").click();
-      await expect(page.locator("#n0")).toBeVisible();
+      await expect(page.getByRole("region",{name:"Rustport learning route"})).toBeVisible();
       await page.evaluate(() =>
         window.dispatchEvent(new Event("release-storage")),
       );

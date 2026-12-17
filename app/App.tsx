@@ -43,6 +43,7 @@ import {
 } from "./domain";
 import { Feed, Chat, Inbox, unread } from "./Social";
 import { Learning, lessons } from "./Learn";
+import { isRustport } from "./rustport/routeData";
 import { Profile, Passport, Rewards, Projects, League } from "./People";
 const Challenge = dynamic(() => import("./Challenge"), {
   ssr: false,
@@ -334,6 +335,7 @@ function Shell({ memory }: { memory: boolean }) {
     [online, O] = useState(navigator.onLine);
   const url = new URL(href),
     params = url.searchParams,
+    harbor = isRustport(url.pathname) && process.env.NEXT_PUBLIC_RUSTPORT !== "off",
     [page, id = "", level = ""] = url.pathname.slice(1).split("/"),
     notes = d.notices.filter((n) => visibleNotice(n, u, d) && !n.read).length;
   const tally = unread(d, u),
@@ -505,7 +507,7 @@ function Shell({ memory }: { memory: boolean }) {
       ) : (
         <div
           className={
-            "shell page-" +
+            "shell " + (harbor ? "rustportShell " : "") + "page-" +
             page +
             " " +
             (flag("compact") ? "compact " : "") +
@@ -518,6 +520,10 @@ function Shell({ memory }: { memory: boolean }) {
           </aside>
           <div className="body">
             <header>
+              {harbor && <div className="rpBrand">
+                <strong>Rust</strong><span>Rustport</span>
+                <small>{Object.keys(u.passes).filter(k=>/^rust-[0-5]$/.test(k)).length} / 6 lessons</small>
+              </div>}
               <button
                 className="finder"
                 onClick={() => M("Search")}

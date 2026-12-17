@@ -24,6 +24,7 @@
     "@lezer/javascript": "^1.5.8",
     "@lezer/python": "^1.1.22",
     "@radix-ui/react-dialog": "^1",
+    "@react-three/fiber": "^9.8.2",
     "@uiw/react-codemirror": "^4",
     "acorn": "^8",
     "idb": "^8",
@@ -32,7 +33,8 @@
     "next": "^16.2.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "react-markdown": "^10"
+    "react-markdown": "^10",
+    "three": "^0.183.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.58",
@@ -40,6 +42,7 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.183.0",
     "@typescript-eslint/parser": "^8",
     "eslint": "^9",
     "prettier": "^3",

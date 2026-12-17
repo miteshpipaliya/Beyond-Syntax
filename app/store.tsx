@@ -1,6 +1,7 @@
 import React, { useEffect, useSyncExternalStore } from "react";
 import { openDB } from "idb";
 import { DB, User, addExamples, seed, toggle, uid } from "./domain";
+import { clearReceipt } from "./rustport/receipt";
 type Mutation = (db: DB, u: User) => void;
 let db: DB,
   who = "maya",
@@ -33,7 +34,7 @@ function announce() {
   if (channel) channel.postMessage(1);
   else localStorage.setItem("revision", uid());
 }
-async function update(change?: Mutation, actor = who) {
+async function update(change?: Mutation, actor = who, requireCommit = false) {
   if (!memory)
     try {
       const tx = store.transaction("state", "readwrite");
@@ -52,8 +53,12 @@ async function update(change?: Mutation, actor = who) {
         } catch {
           message("Cross-tab updates unavailable");
         }
-      return;
-    } catch {
+      return db;
+    } catch (error) {
+      if (requireCommit) {
+        message("Could not save your submission. Please retry.");
+        throw error;
+      }
       memory = true;
       message("Storage unavailable. Changes stay in memory only.");
     }
@@ -61,6 +66,7 @@ async function update(change?: Mutation, actor = who) {
   if (!Object.hasOwn(db.users, who)) who = "maya";
   change?.(db, db.users[actor] || db.users.maya);
   emit();
+  return db;
 }
 // A stalled IndexedDB request never rejects on its own. Bound both open and
 // the first transaction, and keep late results out of the active session.
@@ -158,6 +164,7 @@ export function useBoot() {
   return { db, who, memory };
 }
 export function switchTo(id: string) {
+  clearReceipt();
   who = id;
   try {
     sessionStorage.setItem("learner", id);
@@ -167,8 +174,12 @@ export function switchTo(id: string) {
 export function save(fn: Mutation) {
   return update(fn);
 }
+export function saveVerified(fn: Mutation) {
+  return update(fn, who, true);
+}
 export function go(path: string, replace = false) {
   if (!path.startsWith("/") || path.startsWith("//")) return;
+  if (path !== "/learn/rust?advance=1") clearReceipt();
   window.history[replace ? "replaceState" : "pushState"](null, "", path);
   window.dispatchEvent(new Event("route"));
 }

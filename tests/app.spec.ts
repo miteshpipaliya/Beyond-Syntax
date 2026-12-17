@@ -1,6 +1,13 @@
 import { test, expect, Page } from "@playwright/test";
 const click = (p: Page, t: string) =>
   p.getByText(t, { exact: true }).first().click();
+async function rustList(p: Page) {
+  await expect(
+    p.getByRole("region", { name: "Rustport learning route" }),
+  ).toBeVisible();
+  if (await p.getByRole("button", { name: "List view" }).isVisible())
+    await p.getByRole("button", { name: "List view" }).click();
+}
 async function peer(p: Page) {
   const q = await p.context().newPage();
   await q.goto("/home");
@@ -19,6 +26,7 @@ test("join, locked road, ask, receive reply, fail, pass, reload", async ({
   await click(p, "Start fresh");
   await p.getByLabel("Display name").fill("Sky");
   await click(p, "Create local profile");
+  await rustList(p);
   await expect(p.locator("#n0")).toBeVisible();
   await p.locator("#n1").click();
   await click(p, "Go to required level");
@@ -46,8 +54,12 @@ test("join, locked road, ask, receive reply, fail, pass, reload", async ({
   await click(p, "Return to practice");
   await p.getByLabel("Parameter").selectOption("&str");
   await click(p, "Submit work");
+  await expect(p).toHaveURL(/\/learn\/rust$/);
+  await p.goto("/learn/rust");
+  await rustList(p);
   await expect(p.locator("#n1")).toContainText("Available");
   await p.reload();
+  await rustList(p);
   await expect(p.locator("#n0")).toContainText("Passed");
   await expect(p.getByText("100 XP", { exact: true })).toBeVisible();
 });
@@ -57,6 +69,7 @@ test("chat and retry", async ({ page: p }) => {
   await q.goto("/chat/general");
   await click(p, "Local demo");
   await click(p, "Fail next chat send");
+  await expect(p.getByText("Cancel failure", { exact: true })).toBeVisible();
   await p.keyboard.press("Escape");
   await p.locator("textarea").fill("Can you review this?");
   await p.locator("textarea").press("Enter");
@@ -123,6 +136,7 @@ test("private new learner can pass all 18 guided checkpoints", async ({
   await p.goto("/onboarding");
   await p.getByLabel("Display name").fill("Lee");
   await click(p, "Create local profile");
+  await rustList(p);
   await expect(p.locator("#n0")).toBeVisible();
   await p.goto("/workspace/rust-5");
   await expect(p.getByText("Worker queues is locked")).toBeVisible();
@@ -173,6 +187,10 @@ test("private new learner can pass all 18 guided checkpoints", async ({
       await click(p, "Check exercise");
       await expect(p.locator("#n" + index)).toHaveCount(0);
       await click(p, "Submit work");
+      if (track === "rust") {
+        await expect(p).toHaveURL(/\/learn\/rust$/);
+        await rustList(p);
+      }
       await expect(p.locator("#n" + index)).toContainText("Passed");
     }
   }
@@ -362,5 +380,6 @@ test("navigation, theme, public preview and journey switching", async ({
   await click(p, "Resume");
   await expect(p.getByText("1. Python slicing")).toBeVisible();
   await p.goto("/learn/rust");
+  await rustList(p);
   await expect(p.locator("#n0")).toContainText("Passed");
 });

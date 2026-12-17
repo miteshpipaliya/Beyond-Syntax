@@ -4,8 +4,11 @@ import dynamic from "next/dynamic";
 import { Check, Lock, Star, Flag, ArrowLeft } from "lucide-react";
 
 import { allowed, paths, uid, grade } from "./domain";
-import { Link, go, missing, useApp, save } from "./store";
+import { Link, go, missing, useApp, save, saveVerified } from "./store";
 import { Factory } from "./Factory";
+import { isRustport } from "./rustport/routeData";
+import { recordReceipt } from "./rustport/receipt";
+import Rustport from "./rustport/Rustport";
 import { brand } from "./config";
 import { Tracks } from "./App";
 import { Follow, Scenery } from "./Scene";
@@ -289,6 +292,7 @@ export function Learning({
     [result, R] = useState<string[]>([]),
     [error, E] = useState<ReturnType<typeof diagnose>>(),
     jump = useRef<(i: number) => void>(() => {}),
+    submitLock = useRef(false),
     [hint, H] = useState(false),
     [file, V] = useState("solution");
   const base = "/learn/" + track,
@@ -343,7 +347,9 @@ export function Learning({
     );
   if (!p || (level && (!t || String(idx) !== level))) return missing();
   if (!level && track === "rust")
-    return <Factory current={current} arrived={arrived} />;
+    return isRustport(location.pathname) && process.env.NEXT_PUBLIC_RUSTPORT !== "off"
+      ? <Rustport current={current} names={items.map(x => x.name)} />
+      : <Factory current={current} arrived={arrived} />;
   if (!level)
     return (
       <div
@@ -483,17 +489,21 @@ export function Learning({
     ];
   }
   async function submit() {
-    if (submitting) return;
+    if (submitLock.current) return;
+    submitLock.current = true;
     setSubmitting(true);
     const result = check(),
       pass = result.every((r) => r.startsWith("✓"));
     R(result);
     M("Results");
-    await save((s, a) =>
+    const attemptId = uid();
+    let snapshot: Awaited<ReturnType<typeof save>>;
+    try {
+    snapshot = await (track === "rust" ? saveVerified : save)((s, a) =>
       grade(s, {
         who: a.id,
         key,
-        id: uid(),
+        id: attemptId,
         result,
         code: answer + "\n" + code,
         version: 1,
@@ -501,7 +511,21 @@ export function Learning({
         pass,
       }),
     );
+    } catch {
+      submitLock.current = false;
+      setSubmitting(false);
+      R(["Your submission could not be saved. Return to practice and retry."]);
+      return;
+    }
+    submitLock.current = false;
     setSubmitting(false);
+    if (pass && track === "rust") {
+      if (!snapshot.attempts.some(a => a.id === attemptId && a.who === u.id && a.pass)) {
+        R(["This submission could not be saved. Your previous progress is unchanged."]);
+        return;
+      }
+      recordReceipt({user:u.id, source:key, target:idx+1, attempt:attemptId, time:Date.now()});
+    }
     if (pass) go(base + "?advance=1");
   }
   const options = t.choices.split("|");
