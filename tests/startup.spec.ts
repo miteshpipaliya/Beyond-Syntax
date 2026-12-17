@@ -35,9 +35,9 @@ test("normal startup hydrates the landing page and restores a local learner", as
   await page.getByText("Create local profile").click();
   await expect(page.locator("#n0")).toBeVisible();
   await page.goto("/home");
-  await expect(page.getByText("Welcome, River")).toBeVisible();
+  await expect(page.getByText("Welcome back, River")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Welcome, River")).toBeVisible();
+  await expect(page.getByText("Welcome back, River")).toBeVisible();
   await expect(page.getByText(/Memory only/)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -92,7 +92,7 @@ for (const phase of ["open", "read"] as const) {
         window.dispatchEvent(new Event("release-storage")),
       );
       await page.locator("aside").getByTitle("Home").click();
-      await expect(page.getByText("Welcome, Nova")).toBeVisible();
+      await expect(page.getByText("Welcome back, Nova")).toBeVisible();
       await expect(page.getByText(/Memory only/)).toBeVisible();
       expect(errors).toEqual([]);
     },

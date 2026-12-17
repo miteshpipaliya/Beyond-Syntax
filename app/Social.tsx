@@ -1,6 +1,15 @@
 import { useState, useEffect, useRef } from "react";
 import Markdown from "react-markdown";
 import {
+  Users,
+  Hash,
+  Copy,
+  ChevronRight,
+  Plus,
+  CircleCheck,
+  Clock3,
+  CircleHelp,
+  SlidersHorizontal,
   Heart,
   Bookmark,
   ArrowLeft,
@@ -21,6 +30,7 @@ import {
   toggle,
   visibleNotice,
 } from "./domain";
+import { ago } from "./Dashboard";
 import { Face } from "./App";
 const url = (id: string) => "/community/posts/" + id;
 const on = (u: User, s: string) => u.flags.includes(s);
@@ -34,6 +44,7 @@ const short = (t: number) =>
 function rooms(d: DB, u: User) {
   return [
     { id: "general", name: "Campus" },
+    ...extraRooms,
     ...paths.map((p) => ({ id: p.id, name: p.name })),
     { id: "weekday", name: "Weekday study group" },
     { id: "weekend", name: "Weekend study group" },
@@ -58,6 +69,176 @@ function rooms(d: DB, u: User) {
       })),
   ];
 }
+const extraRooms = [
+  { id: "algorithms", name: "algorithms" },
+  { id: "system-design", name: "system-design" },
+  { id: "rust-study", name: "Rust Fundamentals" },
+  { id: "dsa", name: "DSA Practice" },
+];
+
+function SideChannels() {
+  const { users, u, flag } = useApp();
+  const channels = [
+    { id: "rust", name: "rust" },
+    ...extraRooms.slice(0, 2),
+    { id: "general", name: "campus" },
+    { id: "fde", name: "fde" },
+    { id: "agents", name: "agentic-ai" },
+  ].filter((x) => flag("joined-" + x.id));
+  return (
+    <section className="sideStack">
+      <div className="box">
+        <h2>My channels</h2>
+        {channels.map((x) => (
+          <Link key={x.id} to={"/chat/" + x.id}>
+            <Hash />
+            {x.name}
+            <ChevronRight className="right" />
+          </Link>
+        ))}
+        {!channels.length && (
+          <Link to="/chat">
+            Explore channels <ChevronRight />
+          </Link>
+        )}
+      </div>
+      <div className="box">
+        <h2>Study groups</h2>
+        <p>
+          Join focused, peer-led study groups to learn, build, and stay
+          consistent.
+        </p>
+        {extraRooms.slice(2).map((x) => (
+          <Link key={x.id} to={"/chat/" + x.id}>
+            <Users />
+            <span>
+              {x.name}
+              <small>
+                {
+                  users.filter(
+                    (a) => !blocked(a, u) && a.flags.includes("joined-" + x.id),
+                  ).length
+                }{" "}
+                members · {flag("joined-" + x.id) ? "Joined" : "Open"}
+              </small>
+            </span>
+            <ChevronRight className="right" />
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Snippet({ body, language }: { body: string; language: string }) {
+  const tokens = body.split(
+    /(\b(?:fn|def|return|let|const|pub|for|if|in|print_name|println!)\b|&str|"[^"\n]*")/g,
+  );
+  return (
+    <div className="snippet">
+      <div>
+        {language || "code"}
+        <button aria-label="Copy code" onClick={() => copy(body)}>
+          <Copy />
+        </button>
+      </div>
+      <pre>
+        {tokens.map((v, i) => (
+          <span
+            key={i}
+            style={{
+              color:
+                i % 2 === 0
+                  ? undefined
+                  : v.startsWith('"')
+                    ? "#d6ef96"
+                    : v === "&str"
+                      ? "#ffca5c"
+                      : v === "print_name"
+                        ? "#88c9ff"
+                        : "#e59efc",
+            }}
+          >
+            {v}
+          </span>
+        ))}
+      </pre>
+    </div>
+  );
+}
+function Card({ e, count }: { e: Entry; count: number }) {
+  const { u, d, flag, flip } = useApp(),
+    a = d.users[e.author],
+    saved = flag("save-" + e.id),
+    liked = e.likes.includes(u.id);
+  return (
+    <article className="box discussion">
+      <Face a={a} />
+      <div>
+        <div className="author">
+          <Link to={"/passport/" + a.handle}>{a.name}</Link>
+          {a.id === "aditi" && <small>🇮🇳 India</small>}
+          <small>·　{ago(e.time)}</small>
+        </div>
+        <h2>
+          <span className={"topic " + e.track}>
+            {e.track === "rust"
+              ? "Rust"
+              : e.track === "agents"
+                ? "Agentic AI"
+                : e.track === "fde"
+                  ? "FDE"
+                  : e.tags?.split(",")[0] || e.type}
+          </span>
+          <Link to={url(e.id)}>{e.title}</Link>
+          {e.accepted && <CircleCheck className="accent" />}
+        </h2>
+        <Markdown
+          skipHtml
+          components={{
+            img: () => null,
+            pre: ({ children }) => children,
+            code: ({ className, children }) =>
+              className || String(children).includes("\n") ? (
+                <Snippet
+                  body={String(children).trimEnd()}
+                  language={className?.replace("language-", "") || ""}
+                />
+              ) : (
+                <code>{children}</code>
+              ),
+          }}
+        >
+          {e.body}
+        </Markdown>
+        <div className="reactions">
+          <Link to={url(e.id)}>
+            <MessageCircle />
+            {count} {count === 1 ? "reply" : "replies"}
+          </Link>
+          <button
+            aria-label="React"
+            aria-pressed={liked}
+            onClick={() =>
+              save((s) => {
+                const post = s.entries.find((x) => x.id === e.id);
+                if (post) toggle(post.likes, u.id);
+              })
+            }
+          >
+            <Heart fill={liked ? "currentColor" : "none"} />
+            {e.likes.length}
+          </button>
+          <button aria-pressed={saved} onClick={() => flip("save-" + e.id)}>
+            <Bookmark fill={saved ? "currentColor" : "none"} />
+            {saved ? "Saved" : "Save"}
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function Channels() {
   const { flag, flip } = useApp();
   return (
@@ -65,6 +246,7 @@ function Channels() {
       <summary>Topic channels and study groups</summary>
       {[
         { id: "general", name: "Campus" },
+        ...extraRooms,
         ...paths,
         { id: "weekday", name: "Weekday study group" },
         { id: "weekend", name: "Weekend study group" },
@@ -523,103 +705,120 @@ export function Feed({
       </>
     );
   return (
-    <>
-      <div className="row">
-        <h1>{saved ? "Saved" : "Community"}</h1>
-        {!saved && (
-          <button className="main right" onClick={() => S(!show)}>
-            {show ? "Close" : "+ New post"}
-          </button>
-        )}
-      </div>
-      <div className="row">
-        <select
-          aria-label="Journey"
-          value={track}
-          onChange={(e) => {
-            R(e.target.value);
-            Z("");
-          }}
-        >
-          <option value="">All journeys</option>
-          {paths.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        <select
-          value={kind}
-          aria-label="Type"
-          onChange={(e) => K(e.target.value)}
-        >
-          <option value="">All types</option>
-          {types.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-        <select
-          aria-label="Level"
-          disabled={!track}
-          value={level}
-          onChange={(e) => Z(e.target.value)}
-        >
-          <option value="">All levels</option>
-          {Array.from({ length: 6 }, (_, i) => (
-            <option key={i} value={track + "-" + i}>
-              Level {i + 1}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Sort"
-          value={sort}
-          onChange={(e) => Sort(e.target.value)}
-        >
-          <option>Newest</option>
-          <option>Oldest</option>
-          <option>Most liked</option>
-        </select>
-        <input
-          placeholder="Search posts, tags or level"
-          value={q}
-          onChange={(e) => Q(e.target.value)}
-        />
-      </div>
-      {!saved && !show && <Channels />}
-      {show ? (
-        form
-      ) : (
-        <div className="tabs">
-          {["Latest", "Following", "Unanswered", "Solved"].map((x) => (
-            <button
-              key={x}
-              className={filter === x ? "active" : ""}
-              onClick={() => F(x)}
-            >
-              {x}
+    <div className="split feed">
+      <section>
+        <div className="row feedTop">
+          <div>
+            <h1>{saved ? "Saved" : "Community"}</h1>
+            <p>
+              {saved
+                ? "Your bookmarked discussions."
+                : "Ask questions, share learnings, and build together with the BeyondSyntax community."}
+            </p>
+          </div>
+          {!saved && (
+            <button className="main right" onClick={() => S(!show)}>
+              {!show && <Plus />}
+              {show ? "Close" : "New post"}
             </button>
-          ))}
+          )}
         </div>
-      )}
-      {!posts.length && <p>No discussions here yet. Try another filter.</p>}
-      {posts.map((e) => (
-        <article key={e.id}>
-          <small>
-            {e.track?.toUpperCase()}　/　{e.type}　{e.tags}　
-            {e.accepted ? "✓ Solved" : ""}
-          </small>
-          <h2>
-            <Link to={url(e.id)}>{e.title}</Link>
-          </h2>
-          <Body e={e} />
-          <Link className="btn" to={url(e.id)}>
-            <MessageCircle size={16} />
-            {entries.filter((x) => x.parent === e.id).length} replies
-          </Link>
-        </article>
-      ))}
-    </>
+        <div className="filters">
+          <div className="switches">
+            {["Following", "Latest", "Unanswered", "Solved"].map((x, i) => {
+              const Icon = [Users, Clock3, CircleHelp, CircleCheck][i];
+              return (
+                <button
+                  key={x}
+                  className={filter === x ? "chosen" : ""}
+                  onClick={() => F(x)}
+                >
+                  <Icon />
+                  {x}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            aria-label="Filter posts"
+            className="filterBtn"
+            onClick={() => flip("filters")}
+          >
+            <SlidersHorizontal />
+          </button>
+        </div>
+        {(show || flag("filters") || track || q || kind || level) && (
+          <>
+            {" "}
+            <div className="row">
+              <select
+                aria-label="Journey"
+                value={track}
+                onChange={(e) => {
+                  R(e.target.value);
+                  Z("");
+                }}
+              >
+                <option value="">All journeys</option>
+                {paths.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={kind}
+                aria-label="Type"
+                onChange={(e) => K(e.target.value)}
+              >
+                <option value="">All types</option>
+                {types.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Level"
+                disabled={!track}
+                value={level}
+                onChange={(e) => Z(e.target.value)}
+              >
+                <option value="">All levels</option>
+                {Array.from({ length: 6 }, (_, i) => (
+                  <option key={i} value={track + "-" + i}>
+                    Level {i + 1}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Sort"
+                value={sort}
+                onChange={(e) => Sort(e.target.value)}
+              >
+                <option>Newest</option>
+                <option>Oldest</option>
+                <option>Most liked</option>
+              </select>
+              <input
+                placeholder="Search posts, tags or level"
+                value={q}
+                onChange={(e) => Q(e.target.value)}
+              />
+            </div>
+            {!saved && !show && <Channels />}
+          </>
+        )}
+        {show && form}
+        {!posts.length && <p>No discussions here yet. Try another filter.</p>}
+        {posts.map((e) => (
+          <Card
+            key={e.id}
+            e={e}
+            count={entries.filter((x) => x.parent === e.id).length}
+          />
+        ))}
+      </section>
+      <SideChannels />
+    </div>
   );
 }
 export function Inbox({ compact = false }: { compact?: boolean }) {

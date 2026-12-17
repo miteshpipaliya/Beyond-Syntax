@@ -5,6 +5,8 @@ import { Check, Lock, Star, Flag, ArrowLeft } from "lucide-react";
 
 import { allowed, paths, uid, grade } from "./domain";
 import { Link, go, missing, useApp, save } from "./store";
+import { Factory } from "./Factory";
+import { brand } from "./config";
 import { Tracks } from "./App";
 import { Follow, Scenery } from "./Scene";
 const Editor = dynamic(() => import("./Editor"), {
@@ -40,13 +42,13 @@ export const lessons: Record<string, ReturnType<typeof task>[]> = {
   fde: [
     task(
       "Navigate Linux",
-      "A working directory is the folder where relative paths start. Use pwd to inspect it, ls to list files and cd to change it.",
-      "cd src",
+      "A working directory is the folder where relative paths start. Use pwd to inspect it, ls to list files and cd to change it. Use mkdir for a new directory and touch for an empty file.",
+      "mkdir engineering\ncd engineering\ntouch main.py\nls\npwd",
       "Which command lists files?",
       "ls|pwd",
-      "Enter src and submit the absolute path shown by pwd.",
-      "/home/student/src",
-      "Type cd src and then pwd in the simulator.",
+      "Create the engineering directory, enter it and create main.py inside.",
+      "/home/learner/engineering",
+      "Use mkdir, cd and touch in the simulator.",
     ),
     task(
       "Snapshot with Git",
@@ -288,9 +290,6 @@ export function Learning({
     [error, E] = useState<ReturnType<typeof diagnose>>(),
     jump = useRef<(i: number) => void>(() => {}),
     [hint, H] = useState(false),
-    [cmd, D] = useState(""),
-    [dir, F] = useState("/home/student"),
-    [log, L] = useState(""),
     [file, V] = useState("solution");
   const base = "/learn/" + track,
     cur = current < 0 ? 5 : current,
@@ -310,7 +309,7 @@ export function Learning({
       });
       const advance = arrived;
       if (advance) window.history.replaceState(null, "", base);
-      if (current < 0) return;
+      if (current < 0 || track === "rust") return;
       const timer = setTimeout(
         () =>
           document.querySelector(".current")?.scrollIntoView({
@@ -331,9 +330,20 @@ export function Learning({
         <h1>Engineering journeys</h1>
         <p>Choose a path. Complete each checkpoint to open the next one.</p>
         <Tracks />
+        <h2>Hands-on practice</h2>
+        <div className="grid">
+          <Link className="panel tile" to="/workspace/fde-0">
+            <h3>Linux terminal</h3>FDE · Create a workspace →
+          </Link>
+          <Link className="panel tile" to="/workspace/two-sum">
+            <h3>Two Sum</h3>DSA · Arrays · Challenge IDE →
+          </Link>
+        </div>
       </>
     );
   if (!p || (level && (!t || String(idx) !== level))) return missing();
+  if (!level && track === "rust")
+    return <Factory current={current} arrived={arrived} />;
   if (!level)
     return (
       <div
@@ -353,6 +363,7 @@ export function Learning({
         )}
         <div className="panel chapter">
           <small>{p.months} months · Sample curriculum</small>
+          <small>{Object.keys(u.passes).length * brand.xp} XP</small>
           <h2>{p.name}</h2>
           <p>{p.outline}</p>
           <div className="row">
@@ -507,7 +518,11 @@ export function Learning({
           <button
             key={x}
             className={mode === x ? "active" : ""}
-            onClick={() => M(x)}
+            onClick={() =>
+              key === "fde-0" && (x === "Practice" || x === "Submit")
+                ? go("/workspace/fde-0")
+                : M(x)
+            }
           >
             {x}
           </button>
@@ -715,30 +730,6 @@ export function Learning({
                   result.join(" · ") || "Run a check first."
                 )}
               </div>
-              {key === "fde-0" && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    let out = "Unknown command · Try ls, pwd or cd src";
-                    if (cmd === "pwd") out = dir;
-                    if (cmd === "ls")
-                      out = dir.endsWith("src") ? "main.js" : "src";
-                    if (cmd === "cd src" || cmd === "cd ..") {
-                      F("/home/student" + (cmd.endsWith("src") ? "/src" : ""));
-                      out = "";
-                    }
-                    L(log + "$ " + cmd + "\n" + out + "\n");
-                    D("");
-                  }}
-                >
-                  <pre>{log || "Terminal simulator · ls / cd src / pwd"}</pre>
-                  <input
-                    aria-label="Command"
-                    value={cmd}
-                    onChange={(e) => D(e.target.value)}
-                  />
-                </form>
-              )}
             </div>
           </div>
           {mode === "Submit" && (

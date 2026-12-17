@@ -82,6 +82,7 @@ export function user(id: string, name: string, track = "rust") {
     flags: [] as string[],
     drafts: {} as Record<string, string>,
     passes: {} as Record<string, number>,
+    demoPractice: {} as Record<string, number>,
     claims: [] as number[],
   };
 }
@@ -284,7 +285,7 @@ export function seed(): DB {
     parent: "rust0",
     likes: [],
   });
-  return {
+  const state: DB = {
     users,
     projects,
     entries,
@@ -304,6 +305,8 @@ export function seed(): DB {
       },
     ],
   };
+  addExamples(state);
+  return state;
 }
 export function blocked(a: User, b: User) {
   return a.flags.includes("block-" + b.id) || b.flags.includes("block-" + a.id);
@@ -391,4 +394,167 @@ export function grade(d: DB, a: Attempt) {
       "/rewards",
       "pass",
     );
+}
+
+// Add the illustrated demo once, preserving all profiles from older builds.
+export function addExamples(d: DB) {
+  if (d.users.showcase) return false;
+  const now = Date.now();
+  const sample = user("showcase", "Mitesh Pipaliya");
+  function unusedHandle(base: string) {
+    const handles = new Set(Object.values(d.users).map((a) => a.handle));
+    let handle = base;
+    for (let i = 1; handles.has(handle); i++) handle = base + "-demo-" + i;
+    return handle;
+  }
+  sample.handle = unusedHandle("mitesh");
+  sample.bio = "Building systems with Rust and Python.";
+  sample.flags.push(
+    "joined-general",
+    "joined-rust",
+    "joined-algorithms",
+    "joined-system-design",
+    "joined-rust-study",
+    "joined-dsa",
+  );
+  const today = Date.parse(day(now, sample.zone));
+  sample.flags.push(
+    "plan-" +
+      day(today - ((new Date(today).getUTCDay() + 6) % 7) * 86400000, "UTC") +
+      "-rust-0",
+  );
+  [
+    "rust-0",
+    "rust-1",
+    "agents-0",
+    "agents-1",
+    "agents-2",
+    "agents-3",
+    "agents-4",
+    "agents-5",
+    "fde-0",
+    "fde-1",
+    "fde-2",
+    "fde-3",
+  ].forEach(
+    (key, i) =>
+      (sample.passes[key] =
+        now - [1, 0, 330, 284, 226, 159, 74, 53, 15, 6, 4, 3][i] * 86400000),
+  );
+  // Illustrate a year of practice separately from graded days, XP and rewards.
+  let sequence = 5489;
+  for (let i = 7; i < 365; i++) {
+    sequence = (sequence * 16807) % 2147483647;
+    const sessions = [0, 0, 0, 1, 1, 2, 2, 3, 4][sequence % 9];
+    if (sessions)
+      sample.demoPractice[
+        new Date(today - i * 86400000).toISOString().slice(0, 10)
+      ] = sessions;
+  }
+  d.users.showcase = sample;
+  for (const [id, name] of [
+    ["aditi", "Aditi Sharma"],
+    ["rohan", "Rohan Mehta"],
+  ]) {
+    const a = user(id, name);
+    a.visible = true;
+    a.flags.push(
+      "joined-rust",
+      "joined-rust-study",
+      "joined-dsa",
+      "joined-algorithms",
+    );
+    a.handle = unusedHandle(id);
+    d.users[id] = a;
+  }
+  const add = (
+    id: string,
+    author: string,
+    title: string,
+    body: string,
+    tags: string,
+    minutes: number,
+  ) => {
+    d.entries.push({
+      id,
+      author,
+      title,
+      body,
+      tags,
+      type: types[0],
+      time: now - minutes * 60000,
+      track: tags === "Rust" ? "rust" : "",
+      likes: ["maya", "noah"],
+    });
+  };
+  add(
+    "borrow-help",
+    "aditi",
+    "Why does borrowing fix this error?",
+    'I’m getting a borrow checker error in Rust when passing a String to a function. It works when I use a reference (&), but I’m not fully sure why. Can someone explain what’s happening here?\n\n```rust\nfn print_name(name: &str) {\n    println!("Hello, {}!", name);\n}\n```',
+    "Rust",
+    24,
+  );
+  add(
+    "queue",
+    "rohan",
+    "Visualizing BFS with a queue",
+    "I built a small visualizer to understand how BFS works step by step on a graph. Would love feedback on the approach and the edge cases I might be missing!",
+    "Algorithms",
+    58,
+  );
+  d.entries.push({
+    id: "borrow-answer",
+    author: "rohan",
+    parent: "borrow-help",
+    time: now - 1200000,
+    body: "A shared reference lets the function read the string without taking ownership. The caller can still use it afterwards.",
+    likes: [],
+  });
+  for (const [id, title, body, skills] of [
+    [
+      "mini-kv",
+      "MiniKV",
+      "A minimal persistent key-value store in Rust.",
+      "Rust, Systems",
+    ],
+    [
+      "event-flow",
+      "EventFlow",
+      "High-throughput event processing system in Rust with Kafka and Postgres.",
+      "Rust, Kafka, Postgres",
+    ],
+    [
+      "dev-atlas",
+      "DevAtlas",
+      "Developer environment orchestration with Docker, Kubernetes and a CLI.",
+      "Python, Docker, Kubernetes, CLI",
+    ],
+  ]) {
+    const project = {
+      id,
+      title,
+      body,
+      skills,
+      owner: "aditi",
+      people: ["aditi"],
+      status: "Open",
+      role: "Developer",
+      limit: 3,
+      apps: {},
+      work: {},
+      url: "",
+      hours: "3h/week",
+      difficulty: "Intermediate",
+      track: "rust",
+    };
+    if (id !== "mini-kv")
+      Object.assign(project, {
+        status: "Completed",
+        people: ["aditi", "showcase"],
+        work: { showcase: { text: body, review: "aditi", shared: true } },
+      });
+    d.projects.push(project);
+  }
+  return true;
 }

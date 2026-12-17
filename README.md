@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). No environment file, cloud account, database server or API key is needed. Explore demo opens Maya. Start fresh keeps other learners intact. Click **Local demo** in the app to switch identities, load the 50-day reward scenario, simulate a failed chat send or reset all local data. Reset affects every tab on that origin.
+Open [localhost:3000](http://localhost:3000). No environment file, cloud account, database server or API key is needed. Explore demo opens the illustrated Mitesh profile with sample projects, posts and a year of demo practice. Sample practice in the heatmap is separate from first passes, XP and streaks. Start fresh keeps other learners intact. Click **Local demo** in the app to switch identities, load the 50-day reward scenario, simulate a failed chat send or reset all local data. Reset affects every tab on that origin.
 
 ### Check startup after an update
 
@@ -24,9 +24,17 @@ Stop the existing server with Ctrl+C. From your checkout on `main`, run `git pul
 - If opening or reading the local database takes longer than 3.5 seconds, the app shows **Memory only**. Changes in that session are temporary. Copy any new work before refreshing. Close other tabs for this site, check browser storage permissions and reload to retry. Clearing site data would remove saved work.
 - If the page still shows the old loading screen, try a private window to isolate cached files and extensions. That window has separate local data.
 
+## Explore the new workspace
+
+- From Home, check an item in the weekly plan and select **Resume lesson** to explore the Rust factory. Selecting a station opens its objectives. A locked station links to the first unfinished lesson. Use the chapter selector or **List view** for all six checkpoints.
+- Open **Learn** and scroll to **Hands-on practice**, or press Ctrl+K and search for **Linux terminal** or **Two Sum**.
+- In [Linux terminal](http://localhost:3000/workspace/fde-0), run `mkdir engineering`, `cd engineering`, `touch main.py`, `ls` and `pwd` one line at a time. Check the exercise and submit. The sample profile already has this pass. Choose a new learner to earn it.
+- In [Two Sum](http://localhost:3000/workspace/two-sum), run the example, edit it, try both languages and submit. The active file is interpreted locally with a step limit and a small subset of Python or JavaScript. There are three example tests and three more on submission. The editor accepts one function using integers, arrays, lookup tables, conditions, for loops and returns. Imports, arbitrary runtime calls and cross-file execution are unavailable.
+- Community supports posting, filters, copying snippets, saving and replies. Open Passport to inspect activity and evidence or preview visibility. Chat and notifications use local browser storage.
+
 ## Try a lesson with two tabs
 
-1. In tab A choose **Start fresh**, enter a fictional name, choose Rust and create the profile. Try **Ownership and moves** on the map. Its prerequisite takes you to **Borrow a String**.
+1. In tab A choose **Start fresh**, enter a fictional name, choose Rust and create the profile. Try **Moves** on the map. Its prerequisite takes you to **Borrow a String**.
 2. Open the workspace. Select **It retains ownership**, choose `String` and `&name`, then choose **Ask the community**. Enter a title and question and publish. The answer is kept separate from your post.
 3. In tab B open the same origin in the same browser profile. Click **Local demo**, choose **Noah Kim**, open Community, find the question and reply. Different devices, browsers and private browsing sessions do not share this data.
 4. In A open the bell, click Noah's reply, accept it and return to the task. Submit the stored choices. Review the feedback and change `String` to `&str`. Check exercise previews the result. Submit work grants the first pass and opens the next stop.
@@ -39,7 +47,7 @@ Stop the existing server with Ctrl+C. From your checkout on `main`, run `git pul
 | --- | --- | --- |
 | Curriculum | Six playable samples in each of Forward Deployed Engineering, Agentic AI Engineering and Rust. The 9, 6 and 8 month estimates describe the planned journeys. | Full course material, instructor tooling and trusted grading |
 | Workspace | CodeMirror, plain text, saved attempts, exercises and hints. Acorn parses JavaScript syntax. JSON.parse checks JSON. Both show error locations where available. The JS mapping task takes a numeric answer in JSON array notation. | Sandboxed language runtimes, arbitrary programs and server tests |
-| Other languages | Rust edits, Python output prediction, Git ordering and other guided answer checks. The Linux simulator understands `pwd`, `ls`, `cd src` and `cd ..`. It has no host access. | Real compilers and terminal sessions |
+| Other languages | Rust edits, Python output prediction, Git ordering and other guided answer checks. The Linux simulator supports mkdir, cd, touch, pwd, ls, clear, history and help. It has no host access. | Real compilers and terminal sessions |
 | Community and chat | Local Markdown discussions, study groups, direct requests, project rooms, typing, unread markers and images up to 1 MB. Reports stay local. | Verified identities, network delivery, moderation and secure media storage |
 | Notifications | Inbox, foreground reminder checks, optional browser alerts while open, quiet hours and preferences | Reliable push to a closed browser or phone |
 | Projects and Passport | Application review, team membership, opt-in sharing of peer-confirmed contributions, badges, print and same-browser links. Repository URLs are self-reported. | Verification of external work and public hosting |

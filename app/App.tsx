@@ -6,17 +6,16 @@ import {
   ArrowRight,
   Bell,
   Bookmark,
-  Compass,
-  Flame,
-  FolderGit2,
+  BookOpen,
+  Monitor,
+  ChartNoAxesColumnIncreasing,
+  Folder,
   Gift,
   House,
   IdCard,
   MessageSquare,
-  PanelLeft,
   Search,
   Settings,
-  Trophy,
   Users,
   X,
   Terminal,
@@ -24,8 +23,10 @@ import {
   Cpu,
   ChevronRight,
   Ellipsis,
-  Zap,
 } from "lucide-react";
+import { Dashboard } from "./Dashboard";
+import { LinuxLab } from "./LinuxLab";
+import dynamic from "next/dynamic";
 import { brand } from "./config";
 import { Scene } from "./Scene";
 import { Link, go, useBoot, useApp, save, message, switchTo } from "./store";
@@ -43,16 +44,21 @@ import {
 import { Feed, Chat, Inbox, unread } from "./Social";
 import { Learning, lessons } from "./Learn";
 import { Profile, Passport, Rewards, Projects, League } from "./People";
+const Challenge = dynamic(() => import("./Challenge"), {
+  ssr: false,
+  loading: () => <p>Opening challenge editor…</p>,
+});
 const nav = [
   ["Home", House],
-  ["Learn", Compass],
+  ["Learn", BookOpen],
   ["Community", Users],
   ["Chat", MessageSquare],
-  ["Projects", FolderGit2],
-  ["Leaderboard", Trophy],
+  ["Projects", Folder],
+  ["Passport", IdCard],
+  ["Leaderboard", ChartNoAxesColumnIncreasing],
   ["Rewards", Gift],
   ["Saved", Bookmark],
-  ["Passport", IdCard],
+
   ["Settings", Settings],
 ] as const;
 export function Face({ a }: { a: User }) {
@@ -67,6 +73,21 @@ export function Face({ a }: { a: User }) {
     >
       {a.avatar ? (
         <img src={a.avatar} alt="" />
+      ) : ["maya", "showcase", "aditi", "rohan", "noah", "riya"].includes(
+          a.id,
+        ) ? (
+        <img
+          alt=""
+          src={
+            "/" +
+            (["aditi", "riya"].includes(a.id)
+              ? "aditi"
+              : ["rohan", "noah", "maya"].includes(a.id)
+                ? "rohan"
+                : "engineer") +
+            ".webp"
+          }
+        />
       ) : (
         a.name.slice(0, 1).toUpperCase()
       )}
@@ -76,9 +97,16 @@ export function Face({ a }: { a: User }) {
 function Logo() {
   return (
     <Link to="/" className="logo">
-      <span>
-        <Terminal size={24} strokeWidth={3} />
-      </span>
+      <svg className="mark" aria-hidden="true" viewBox="0 0 38 34">
+        <path
+          d="M5 5 15 17 5 29M21 5 31 17 21 29"
+          stroke="currentColor"
+          fill="none"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
       {brand.name}
     </Link>
   );
@@ -200,80 +228,12 @@ function JourneyTiles({ learner }: { learner?: User }) {
     </div>
   );
 }
-function Home() {
-  const { u, d } = useApp(),
-    p = paths.find((p) => p.id === u.track)!,
-    i = lessons[p.id].findIndex((_, i) => !u.passes[p.id + "-" + i]),
-    n = d.notices.find((x) => visibleNotice(x, u, d)),
-    project = d.projects.find(
-      (x) =>
-        x.status === "Open" &&
-        x.people.length < x.limit &&
-        !blocked(u, d.users[x.owner]),
-    );
-  return (
-    <>
-      <h1>Welcome, {u.name.split(" ")[0]}</h1>
-      <div className="banner">
-        <div>
-          <small>{p.name}</small>
-          <h2>{i < 0 ? "Sample journey complete" : lessons[p.id][i].name}</h2>
-          <Link
-            className="btn main"
-            to={"/learn/" + p.id + (i < 0 ? "" : "/" + i)}
-          >
-            {i < 0 ? "Review" : "Resume"} <ArrowRight />
-          </Link>
-        </div>
-        <Scene />
-      </div>
-      <div className="panel">
-        <h3>Last seven days</h3>
-        <div className="week">
-          {Array.from({ length: 7 }, (_, j) => {
-            const date = day(Date.now() - (6 - j) * 86400000, u.zone);
-            return (
-              <span
-                key={j}
-                className={
-                  Object.values(u.passes).some((t) => day(t, u.zone) === date)
-                    ? "done"
-                    : ""
-                }
-              >
-                {date.slice(5)}
-              </span>
-            );
-          })}
-        </div>
-      </div>
-      <div className="grid">
-        {n && (
-          <Link className="panel" to={n.url}>
-            <small>Recent activity</small>
-            <h3>{n.text}</h3>
-          </Link>
-        )}
-        {project && (
-          <Link className="panel" to={"/projects/" + project.id}>
-            <small>Open role · {project.role}</small>
-            <h3>{project.title}</h3>
-          </Link>
-        )}
-        <Link className="panel" to="/community">
-          <small>Peer support</small>
-          <h3>Ask the community →</h3>
-        </Link>
-      </div>
-      <h2>All journeys</h2>
-      <Tracks />
-    </>
-  );
-}
 function Finder() {
   const [q, Q] = useState(""),
     { users, u, d } = useApp();
   const items = [
+    ["Challenge", "Two Sum · DSA · Arrays", "/workspace/two-sum"],
+    ["Lab", "Linux terminal", "/workspace/fde-0"],
     ...paths.flatMap((p) =>
       lessons[p.id].map((l, i) => [
         "Lesson",
@@ -415,7 +375,7 @@ function Shell({ memory }: { memory: boolean }) {
   }, []);
   useEffect(() => {
     if (page === "home" && params.has("demo")) {
-      if (u.id !== "maya") switchTo("maya");
+      if (u.id !== "showcase") switchTo("showcase");
       go("/home", true);
     }
   }, [href]);
@@ -516,7 +476,7 @@ function Shell({ memory }: { memory: boolean }) {
     });
   }
   const views: Record<string, React.ReactNode> = {
-    home: <Home />,
+    home: <Dashboard />,
     search: <Finder />,
     notifications: <Inbox />,
     leaderboard: <League />,
@@ -529,9 +489,14 @@ function Shell({ memory }: { memory: boolean }) {
     chat: <Chat id={id} />,
     projects: <Projects id={id} params={params} />,
     learn: <Learning track={id} level={level} />,
-    workspace: (
-      <Learning track={id.split("-")[0]} level={id.split("-")[1]} workspace />
-    ),
+    workspace:
+      id === "two-sum" ? (
+        <Challenge />
+      ) : id === "fde-0" ? (
+        <LinuxLab />
+      ) : (
+        <Learning track={id.split("-")[0]} level={id.split("-")[1]} workspace />
+      ),
   };
   return (
     <>
@@ -540,7 +505,9 @@ function Shell({ memory }: { memory: boolean }) {
       ) : (
         <div
           className={
-            "shell " +
+            "shell page-" +
+            page +
+            " " +
             (flag("compact") ? "compact " : "") +
             (page === "chat" && id ? "thread" : "")
           }
@@ -548,35 +515,23 @@ function Shell({ memory }: { memory: boolean }) {
           <aside>
             <Logo />
             {list()}
-            <Link className="nav me" to={"/passport/" + u.handle}>
-              <Face a={u} />
-              <span>{u.name}</span>
-            </Link>
           </aside>
           <div className="body">
             <header>
               <button
-                className="desktop"
-                aria-label="Collapse sidebar"
-                onClick={() => flip("compact")}
+                className="finder"
+                onClick={() => M("Search")}
+                aria-label="Search"
               >
-                <PanelLeft />
-              </button>
-              <button onClick={() => M("Search")} aria-label="Search">
                 <Search />
-                <span className="desk">Search　⌘ K</span>
+                <span>Search...</span>
+                <kbd>Ctrl K</kbd>
               </button>
               <button className="chip right" onClick={() => M("Local demo")}>
+                <Monitor />
+                <i />
                 Local demo
               </button>
-              <small className="row">
-                <Flame size={18} />
-                {days.current}
-              </small>
-              <small className="row desk">
-                <Zap size={18} />
-                {Object.keys(u.passes).length * brand.xp} XP
-              </small>
               <button
                 aria-label="Notifications"
                 onClick={() => M("Notifications")}
@@ -649,6 +604,13 @@ function Shell({ memory }: { memory: boolean }) {
                     {a.id === u.id ? " • current" : ""}
                   </button>
                 ))}
+                <button onClick={() => flip("compact")}>
+                  {flag("compact") ? "Expand" : "Collapse"} sidebar
+                </button>
+                <div>
+                  {Object.keys(u.passes).length * brand.xp} XP · {days.current}{" "}
+                  day streak
+                </div>
                 <Link className="btn" to="/onboarding">
                   New learner
                 </Link>

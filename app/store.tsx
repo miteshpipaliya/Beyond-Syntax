@@ -1,6 +1,6 @@
 import React, { useEffect, useSyncExternalStore } from "react";
 import { openDB } from "idb";
-import { DB, User, seed, toggle, uid } from "./domain";
+import { DB, User, addExamples, seed, toggle, uid } from "./domain";
 type Mutation = (db: DB, u: User) => void;
 let db: DB,
   who = "maya",
@@ -85,7 +85,8 @@ async function loadInitialState(signal: AbortSignal): Promise<DB> {
     try {
       const existing: DB | undefined = await tx.store.get("data");
       const snapshot = existing ?? seed();
-      if (!existing) await tx.store.put(snapshot, "data");
+      if (!existing || addExamples(snapshot))
+        await tx.store.put(snapshot, "data");
       await tx.done;
       signal.throwIfAborted();
       store = connection;

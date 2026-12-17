@@ -1,5 +1,16 @@
 import { useState } from "react";
-import { Award, Lock, Trophy } from "lucide-react";
+import {
+  Box,
+  Github,
+  Layers,
+  FileText,
+  Eye,
+  Pencil,
+  Terminal,
+  Award,
+  Lock,
+  Trophy,
+} from "lucide-react";
 import {
   User,
   DB,
@@ -320,6 +331,92 @@ function Badges({ a }: { a: User }) {
     </div>
   );
 }
+function Activity({ a }: { a: User }) {
+  const stamp = Date.parse(day(Date.now(), a.zone)),
+    ms = 86400000;
+  const first = stamp - 364 * ms,
+    offset = (new Date(first).getUTCDay() + 6) % 7;
+  const days = Array.from({ length: 365 }, (_, i) =>
+    new Date(first + i * ms).toISOString().slice(0, 10),
+  );
+  const counts = new Map<string, number>();
+  for (const time of Object.values(a.passes)) {
+    const key = day(time, a.zone);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const columns = Math.ceil((365 + offset) / 7);
+  return (
+    <div className="box historyBox">
+      <h2>
+        <Github />
+        Activity (last 12 months)
+      </h2>
+      <div className="calendar">
+        <div style={{ "--columns": columns } as React.CSSProperties}>
+          <div className="monthNames">
+            {days.map((date, i) =>
+              date.endsWith("-01") && i < 354 ? (
+                <span
+                  key={date}
+                  style={{ gridColumn: Math.floor((i + offset) / 7) + 1 }}
+                >
+                  {new Date(date).toLocaleDateString("en-US", {
+                    month: "short",
+                    timeZone: "UTC",
+                  })}
+                </span>
+              ) : null,
+            )}
+          </div>
+          <div className="heatRow">
+            <div>
+              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((t) => (
+                <span key={t}>{t}</span>
+              ))}
+            </div>
+            <div className="heat">
+              {Array.from({ length: offset }, (_, i) => (
+                <span key={i} />
+              ))}
+              {days.map((date) => {
+                const n = counts.get(date) || 0;
+                const practice = a.demoPractice?.[date] || 0;
+                const text =
+                  date +
+                  " · " +
+                  n +
+                  " first passes" +
+                  (practice
+                    ? " · " + practice + " demo practice sessions"
+                    : "");
+                return (
+                  <button
+                    key={date}
+                    className={n ? "yes" : "rest"}
+                    data-level={Math.min(n + practice, 4)}
+                    title={text}
+                    aria-label={text}
+                    onClick={() => message(text)}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="legend">
+        Less
+        {[0, 1, 2, 3, 4].map((l) => (
+          <i key={l} data-level={l} />
+        ))}
+        More
+        {a.id === "showcase" && (
+          <span className="right">Demo practice and first passes</span>
+        )}
+      </div>
+    </div>
+  );
+}
 export function Passport({ id }: { id: string }) {
   const { users, u, d } = useApp(),
     a = users.find((a) => a.handle === id),
@@ -328,101 +425,204 @@ export function Passport({ id }: { id: string }) {
   const owner = a.id === u.id,
     show = (s: string) => (owner && !preview) || !a.flags.includes("hide-" + s);
   const days = stats(a),
-    dates = new Set(Object.values(a.passes).map((t) => day(t, a.zone)));
+    xp = Object.keys(a.passes).length * brand.xp;
+  const evidence = d.projects.filter(
+    (p) =>
+      p.work[a.id]?.review &&
+      p.work[a.id]?.shared &&
+      !blocked(u, d.users[p.owner]),
+  );
+  const skills = [
+    { name: "Rust", tech: "rust", key: "rust" },
+    { name: "Python", tech: "py", key: "agents" },
+    { name: "FDE", tech: "fde", key: "fde" },
+    ...["Docker", "Kubernetes"]
+      .filter((t) => evidence.some((p) => p.skills.includes(t)))
+      .map((t) => ({ name: t, tech: t.toLowerCase(), key: "" })),
+  ];
   return (
-    <>
-      <h1>Engineering Passport</h1>
-      <div className="row">
-        <Face a={a} />
-        <h2>{a.name}</h2>
-        <small>
-          @{id} · {a.visible ? "Local public" : "Private"}
-        </small>
-      </div>
-      <p>{a.bio}</p>
-      {owner && (
-        <div className="row">
-          <Link to="/settings">Edit profile</Link>
-          <button onClick={() => V(!preview)}>
-            {preview ? "Owner view" : "Public preview"}
-          </button>
-          {a.visible && (
-            <button onClick={() => copy(location.origin + "/passport/" + id)}>
-              Copy same-browser link
+    <div className="identity">
+      <div className="eyebrow">05 ENGINEERING PASSPORT</div>
+      <div className="passportTop">
+        <h1>Engineering Passport</h1>
+        <span className="pill inline">
+          <Lock size={16} />
+          {a.visible ? "Local public" : "Private"}
+        </span>
+        {owner && (
+          <>
+            <button className="right btn outline" onClick={() => V(!preview)}>
+              <Eye />
+              {preview ? "Owner view" : "Preview"}
             </button>
-          )}
-          <button onClick={() => print()}>Print</button>
+            <Link to="/settings" className="btn main">
+              <Pencil />
+              Edit profile
+            </Link>
+          </>
+        )}
+      </div>
+      <div className="box profileCard">
+        <div className="about">
+          <Face a={a} />
+          <div>
+            <h2>{a.name}</h2>
+            <small>@{id}</small>
+            <p>{a.bio}</p>
+          </div>
         </div>
-      )}
-      {show("Links") && (
-        <div className="row">
-          {a.github && <a href={a.github}>GitHub ↗</a>}
-          {a.portfolio && <a href={a.portfolio}>Portfolio ↗</a>}
-        </div>
-      )}
-      {show("Activity") && (
-        <div className="panel">
-          <h3>
-            {days.count} learning days · {days.current} streak · {days.best}{" "}
-            best
-          </h3>
-          <div className="heat">
-            {Array.from({ length: 365 }, (_, i) => {
-              const date = day(Date.now() - (364 - i) * 86400000, a.zone),
-                text = date + (dates.has(date) ? " · Active" : " · Rest");
+        {show("Activity") && (
+          <div className="stats">
+            <div>
+              <b>{xp.toLocaleString("en-US")}</b> XP
+            </div>
+            <div>
+              <b>{days.count}</b>
+              <small>learning days</small>
+            </div>
+            <div>
+              <b>{days.current}</b>
+              <small>day streak</small>
+            </div>
+          </div>
+        )}
+        <a
+          className="medals"
+          href="#badges"
+          aria-label="View achievement badges"
+          style={{ opacity: xp ? 1 : 0.35 }}
+        />
+      </div>
+      {show("Activity") && <Activity a={a} />}
+      {show("Evidence") && (
+        <div className="skillGrid">
+          <div className="box">
+            <h2>
+              <Layers />
+              Assessed skills
+            </h2>
+            {skills.map(({ name, tech, key }) => {
+              const records = key
+                ? lessons[key].flatMap((task, i) => {
+                    const k = key + "-" + i;
+                    return a.passes[k]
+                      ? [
+                          task.name +
+                            " · " +
+                            day(a.passes[k], a.zone) +
+                            " · " +
+                            (d.attempts.some(
+                              (t) => t.key === k && t.pass && t.who === a.id,
+                            )
+                              ? "Local guided check"
+                              : "Sample record"),
+                        ]
+                      : [];
+                  })
+                : [];
+              const reviews = evidence
+                .filter((p) => p.skills.includes(name))
+                .map((p) => p.title + " · Demo peer review");
+              const all = [...records, ...reviews];
               return (
-                <button
-                  className={dates.has(date) ? "yes" : ""}
-                  key={i}
-                  aria-label={text}
-                  title={text}
-                  onClick={() => message(text)}
-                />
+                <details key={name}>
+                  <summary>
+                    <span className={"tech " + tech}>
+                      {tech === "fde" && <Terminal />}
+                    </span>
+                    <strong>{name}</strong>
+                    {key ? (
+                      <progress
+                        value={records.length}
+                        max="6"
+                        aria-label={name + " checkpoints"}
+                      />
+                    ) : (
+                      <meter
+                        value={reviews.length}
+                        max={Math.max(1, evidence.length)}
+                        aria-label={name + " projects"}
+                      />
+                    )}
+                    <small>
+                      <FileText size={17} />
+                      {all.length} evidence
+                    </small>
+                  </summary>
+                  {all.length ? (
+                    all.map((x) => <p key={x}>{x}</p>)
+                  ) : (
+                    <p>No recorded evidence yet.</p>
+                  )}
+                </details>
               );
             })}
+            {a.passes["two-sum"] && (
+              <details>
+                <summary>DSA · Arrays</summary>
+                <p>
+                  Two Sum · Local test cases passed ·{" "}
+                  {day(a.passes["two-sum"], a.zone)}
+                </p>
+              </details>
+            )}
+          </div>
+          <div className="box">
+            <h2>
+              <Box />
+              Project evidence
+            </h2>
+            {evidence.length === 0 && (
+              <p>
+                No shared contributions yet.{" "}
+                {owner && <Link to="/projects">Explore projects →</Link>}
+              </p>
+            )}
+            {evidence.map((p) => (
+              <Link
+                key={p.id}
+                className="projectProof"
+                to={"/projects/" + p.id}
+              >
+                <span className={p.id === "dev-atlas" ? "atlas" : ""} />
+                <div>
+                  <h3>{p.title}</h3>
+                  <p>{p.work[a.id].text}</p>
+                  <div className="row">
+                    {p.skills.split(",").map((t) => (
+                      <span key={t} className="pill">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       )}
-      {paths.map((p) => (
-        <div key={p.id} className="panel">
-          <h3>{p.name}</h3>
-          <progress
-            max={6}
-            value={
-              Object.keys(a.passes).filter((k) => k.startsWith(p.id + "-"))
-                .length
-            }
-          />
-          {show("Evidence") &&
-            lessons[p.id].map((l, i) => {
-              const k = p.id + "-" + i;
-              return a.passes[k] ? (
-                <details key={k}>
-                  <summary>{l.name}</summary>
-                  <p>
-                    {l.objective} · {day(a.passes[k], a.zone)} ·{" "}
-                    {d.attempts.some(
-                      (t) => t.key === k && t.pass && t.who === a.id,
-                    )
-                      ? "Local guided check v1"
-                      : "Sample record"}
-                  </p>
-                </details>
-              ) : null;
-            })}
-        </div>
-      ))}
-      {show("Evidence") &&
-        d.projects
-          .filter((p) => p.work[a.id]?.review && p.work[a.id]?.shared)
-          .map((p) => (
-            <article key={p.id}>
-              {p.title} · Demo peer review · {p.work[a.id].text}
-            </article>
-          ))}
-      <h2>Badges</h2>
+      <div className="row profileLinks">
+        {owner && (
+          <>
+            {a.visible && (
+              <button onClick={() => copy(location.origin + "/passport/" + id)}>
+                Copy same-browser link
+              </button>
+            )}
+            <button onClick={() => window.print()}>Print</button>
+          </>
+        )}
+        {show("Links") && (
+          <>
+            {a.github && <a href={a.github}>GitHub ↗</a>}
+            {a.portfolio && <a href={a.portfolio}>Portfolio ↗</a>}
+          </>
+        )}
+        {show("Activity") && <small>Longest streak · {days.best} days</small>}
+      </div>
+      <h2 id="badges">Badges</h2>
       <Badges a={a} />
-    </>
+    </div>
   );
 }
 export function Rewards() {

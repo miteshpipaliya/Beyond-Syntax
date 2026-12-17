@@ -9,7 +9,7 @@ async function peer(p: Page) {
     .getByRole("dialog")
     .getByRole("button", { name: /Noah Kim/ })
     .click();
-  await expect(q.getByText("Welcome, Noah")).toBeVisible();
+  await expect(q.getByText("Welcome back, Noah")).toBeVisible();
   return q;
 }
 test("join, locked road, ask, receive reply, fail, pass, reload", async ({
@@ -49,7 +49,7 @@ test("join, locked road, ask, receive reply, fail, pass, reload", async ({
   await expect(p.locator("#n1")).toContainText("Available");
   await p.reload();
   await expect(p.locator("#n0")).toContainText("Passed");
-  await expect(p.getByText("100 XP")).toBeVisible();
+  await expect(p.getByText("100 XP", { exact: true })).toBeVisible();
 });
 test("chat and retry", async ({ page: p }) => {
   await p.goto("/chat/general");
@@ -94,7 +94,7 @@ test("claim once and disable public profile", async ({ page: p }) => {
   await p.goto("/settings");
   await p.getByLabel("Show Passport to demo profiles").uncheck();
   await click(p, "Save settings");
-  await expect(p.getByText("Welcome, Maya")).toBeVisible();
+  await expect(p.getByText("Welcome back, Maya")).toBeVisible();
   await p.goto("/leaderboard");
   await expect(p.locator("main")).not.toContainText("Maya Patel");
 });
@@ -141,6 +141,22 @@ test("private new learner can pass all 18 guided checkpoints", async ({
   for (const [track, values] of Object.entries(answers)) {
     for (const [index, value] of values.entries()) {
       await p.goto("/workspace/" + track + "-" + index);
+      if (track === "fde" && index === 0) {
+        for (const command of [
+          "mkdir engineering",
+          "cd engineering",
+          "touch main.py",
+          "ls",
+          "pwd",
+        ]) {
+          await p.getByLabel("Command").fill(command);
+          await p.getByLabel("Command").press("Enter");
+        }
+        await click(p, "Check exercise");
+        await click(p, "Submit work");
+        await expect(p.locator("#n0")).toContainText("Passed");
+        continue;
+      }
       await p
         .getByRole("radio")
         .nth(index % 2)
@@ -189,7 +205,7 @@ test("keyboard search, deleted target, unread and undo", async ({
   page: p,
 }) => {
   await p.goto("/home");
-  await expect(p.getByText("Welcome, Maya")).toBeVisible();
+  await expect(p.getByText("Welcome back, Maya")).toBeVisible();
   await p.keyboard.press("Control+k");
   await p.getByRole("searchbox").fill("ownership and moves");
   await p.getByRole("searchbox").press("ArrowDown");
@@ -208,7 +224,7 @@ test("keyboard search, deleted target, unread and undo", async ({
     .getByRole("dialog")
     .getByRole("button", { name: /Leo Chan/ })
     .click();
-  await expect(q.getByText("Welcome, Leo")).toBeVisible();
+  await expect(q.getByText("Welcome back, Leo")).toBeVisible();
   await q.goto("/community/posts/rust0");
   await q.locator("summary").first().click();
   q.once("dialog", (dialog) => dialog.accept());
@@ -288,7 +304,7 @@ test("rich editor JSON and JS syntax feedback", async ({ page: p }) => {
     .getByRole("dialog")
     .getByRole("button", { name: /Noah Kim/ })
     .click();
-  await expect(p.getByText("Welcome, Noah")).toBeVisible();
+  await expect(p.getByText("Welcome back, Noah")).toBeVisible();
   for (const [key, good] of [
     ["fde-2", "[4,8]"],
     ["fde-3", '{"id":8}'],
@@ -327,17 +343,22 @@ test("navigation, theme, public preview and journey switching", async ({
   await p.goto("/settings");
   await p.getByLabel("Theme").selectOption("light");
   await expect(p.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(p.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(245, 247, 250)",
+  );
   await p.getByLabel("Include Activity").uncheck();
   await expect(p.getByLabel("Include Activity")).not.toBeChecked();
   await p.getByLabel("My Passport").click();
   await expect(p.locator(".heat")).toHaveCount(1);
-  await click(p, "Public preview");
+  await click(p, "Preview");
   await expect(p.locator(".heat")).toHaveCount(0);
   await p.goto("/learn/agents");
   await click(p, "List view");
   await p.reload();
   await expect(p.locator(".list #n0")).toContainText("Python slicing");
   await p.goto("/home");
+  await click(p, "Resume lesson");
   await click(p, "Resume");
   await expect(p.getByText("1. Python slicing")).toBeVisible();
   await p.goto("/learn/rust");

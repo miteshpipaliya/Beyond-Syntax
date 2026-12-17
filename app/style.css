@@ -1,12 +1,12 @@
 @import "tailwindcss";
 :root {
   color-scheme: dark;
-  --bg: #0b1018;
-  --card: #131b26;
-  --stroke: #293646;
-  --muted: #a9b7c7;
-  --fg: #f2f6fa;
-  --pop: #b9f45b;
+  --bg: #0a0f15;
+  --card: #111820;
+  --fg: #f5f7fa;
+  --stroke: #303b46;
+  --muted: #bbc6d2;
+  --pop: #bdf960;
 }
 [data-theme="light"] {
   color-scheme: light;
