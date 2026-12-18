@@ -14,6 +14,8 @@ import {
 import { stops } from "./routeData";
 import { advanceTimeline, type Phase } from "./timeline";
 import { RunnerRig } from "./RunnerRig";
+import { Lighting } from "./world/Lighting";
+import { TurbineCorner } from "./world/TurbineCorner";
 
 type Block = {
   p: number[];
@@ -135,35 +137,6 @@ function makeHarbor() {
       if (z === 6) beam([x, rise(x), 6], [x, rise(x), 18], 0.65, steel);
     }
   }
-  // Brick turbine hall facing the incoming bridge.
-  box(535, 10, 40, 36, 19, 56, "#963e28");
-  box(535, 20, 40, 39, 1.5, 58, "#61382c");
-  for (let y = 2; y < 19; y += 0.7) {
-    box(516.94, y, 40, 0.12, 0.055, 55, "#804731");
-    for (let z = 13; z < 68; z += 3)
-      box(
-        516.92,
-        y + 0.32,
-        z + (Math.round(y * 10) % 2) * 1.5,
-        0.12,
-        0.6,
-        0.05,
-        "#824631",
-      );
-  }
-  box(535, 22, 40, 32, 3, 49, "#74402d");
-  for (let z = 15; z < 68; z += 7) {
-    box(516.6, 9, z, 0.45, 10, 4.6, "#442c24");
-    box(516.2, 9, z, 0.3, 8.7, 3.8, "#f9b348");
-    box(515.9, 9, z, 0.3, 8.8, 0.22, "#75462c");
-    for (const y of [6, 9, 12]) box(515.8, y, z, 0.35, 0.22, 4, "#75462c");
-    box(516.5, 15, z, 0.4, 1.5, 3.3, "#d88936");
-    box(515.9, 10, z - 3.2, 1, 18, 1, "#ad5334");
-  }
-  for (const z of [23, 55]) {
-    box(539, 26, z, 4, 12, 4, "#704537");
-    box(539, 32, z, 5, 0.9, 5, steel);
-  }
   // District warehouses and rail buildings.
   for (let x = 580; x < 1000; x += 65) {
     const z = -230;
@@ -236,105 +209,7 @@ function Harbor() {
     </instancedMesh>
   );
 }
-function Atmosphere() {
-  const sky = useMemo(() => {
-    const g = new THREE.SphereGeometry(1400, 48, 24),
-      p = g.getAttribute("position");
-    const colors = [];
-    const horizon = new THREE.Color("#efc39e"),
-      zenith = new THREE.Color("#467fb7"),
-      low = new THREE.Color("#cfa889");
-    for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i) / 1400;
-      const c =
-        y > 0
-          ? horizon.clone().lerp(zenith, Math.min(1, y * 2.8))
-          : horizon.clone().lerp(low, Math.min(1, -y * 3));
-      colors.push(c.r, c.g, c.b);
-    }
-    g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    return g;
-  }, []);
-  const clouds = useMemo(() => {
-    const obj = new THREE.Object3D(),
-      mat: THREE.Matrix4[] = [];
-    for (let i = 0; i < 34; i++) {
-      const x = -450 + i * 60,
-        z = -480 - (i % 4) * 55,
-        y = 60 + (i % 7) * 11;
-      for (let j = 0; j < 4; j++) {
-        obj.position.set(x + j * 13, y + Math.sin(j * 2 + i) * 3, z + j * 2);
-        obj.scale.set(19 + (i % 3) * 6, 3 + (j % 2) * 2, 10);
-        obj.updateMatrix();
-        mat.push(obj.matrix.clone());
-      }
-    }
-    return mat;
-  }, []);
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useEffect(() => {
-    clouds.forEach((m, i) => ref.current?.setMatrixAt(i, m));
-    if (ref.current) ref.current.instanceMatrix.needsUpdate = true;
-  }, [clouds]);
-  return (
-    <>
-      <mesh geometry={sky} renderOrder={-10}>
-        <meshBasicMaterial vertexColors side={THREE.BackSide} fog={false} />
-      </mesh>
-      <instancedMesh
-        ref={ref}
-        args={[undefined, undefined, clouds.length]}
-        frustumCulled={false}
-      >
-        <sphereGeometry args={[1, 10, 7]} />
-        <meshStandardMaterial color="#f5d4b3" roughness={1} />
-      </instancedMesh>
-    </>
-  );
-}
-function HallDetails() {
-  return (
-    <>
-      {Array.from({ length: 8 }, (_, i) => (
-        <group key={i} position={[516, 13.8, 15 + i * 7]}>
-          <mesh rotation={[0, -Math.PI / 2, 0]}>
-            <circleGeometry args={[1.9, 24]} />
-            <meshStandardMaterial
-              color="#eeb35c"
-              emissive="#633408"
-              emissiveIntensity={0.3}
-            />
-          </mesh>
-          <mesh rotation={[0, -Math.PI / 2, 0]}>
-            <ringGeometry args={[1.85, 2.13, 24, 1, 0, Math.PI]} />
-            <meshStandardMaterial color="#633c2b" side={THREE.DoubleSide} />
-          </mesh>
-        </group>
-      ))}
-      <group position={[515.5, 18, 40]} rotation={[0, -Math.PI / 2, 0]}>
-        <mesh>
-          <torusGeometry args={[1.05, 0.19, 8, 24]} />
-          <meshStandardMaterial color="#d2b69a" />
-        </mesh>
-        {Array.from({ length: 8 }, (_, i) => (
-          <mesh
-            key={i}
-            position={[
-              1.23 * Math.cos((i * Math.PI) / 4),
-              1.23 * Math.sin((i * Math.PI) / 4),
-              0,
-            ]}
-            rotation={[0, 0, (i * Math.PI) / 4]}
-          >
-            <boxGeometry args={[0.4, 0.35, 0.25]} />
-            <meshStandardMaterial color="#d2b69a" />
-          </mesh>
-        ))}
-      </group>
-    </>
-  );
-}
-function Ribbon({
+function RoadSurface({
   width,
   color,
   height,
@@ -397,47 +272,6 @@ function Ribbon({
     </mesh>
   );
 }
-function Arrows() {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useEffect(() => {
-    const obj = new THREE.Object3D();
-    let i = 0;
-    if (!ref.current) return;
-    for (let s = 4; s < routeLength; s += 8) {
-      const p = sample(s),
-        t = tangent(s);
-      obj.position.set(p[0], p[1] + 0.09, p[2]);
-      obj.rotation.set(0, Math.atan2(t[0], t[2]), 0);
-      obj.updateMatrix();
-      ref.current.setMatrixAt(i++, obj.matrix);
-    }
-    ref.current.count = i;
-    ref.current.instanceMatrix.needsUpdate = true;
-  }, []);
-  const shape = useMemo(() => {
-    const s = new THREE.Shape();
-    s.moveTo(-0.45, -0.4);
-    s.lineTo(0, 0);
-    s.lineTo(0.45, -0.4);
-    s.lineTo(0.45, 0);
-    s.lineTo(0, 0.45);
-    s.lineTo(-0.45, 0);
-    s.closePath();
-    const g = new THREE.ShapeGeometry(s);
-    g.rotateX(-Math.PI / 2);
-    return g;
-  }, []);
-  return (
-    <instancedMesh
-      ref={ref}
-      args={[shape, undefined, Math.ceil(routeLength / 8)]}
-    >
-      <meshBasicMaterial color="white" side={THREE.DoubleSide} />
-    </instancedMesh>
-  );
-}
-
-// An original articulated runner, built from reusable joint groups.
 function SkinnedRunner({
   root,
 }: {
@@ -666,22 +500,13 @@ export default function World({
         dpr={[1, 1.5]}
         camera={{ fov: 60, near: 0.1, far: 1800 }}
         gl={{ antialias: true }}
+        shadows
       >
-        <color attach="background" args={["#e9b995"]} />
-        <fog attach="fog" args={["#e9b995", 220, 1100]} />
-        <Atmosphere />
-        <ambientLight intensity={1.7} color="#ffe5d1" />
-        <directionalLight
-          position={[80, 100, -45]}
-          intensity={2.3}
-          color="#ffdbad"
-        />
+        <Lighting />
         <Harbor />
-        <HallDetails />
-        <Ribbon width={8.35} color="#777b78" height={-0.015} />
-        <Ribbon width={8} color="#50545a" height={0} />
-        <Ribbon width={0.55} color="#a5f000" height={0.055} />
-        <Arrows />
+        <TurbineCorner />
+        <RoadSurface width={8.35} color="#777b78" height={-0.015} />
+        <RoadSurface width={8} color="#50545a" height={0} />
         {stops.map((s) => (
           <mesh
             key={s.id}

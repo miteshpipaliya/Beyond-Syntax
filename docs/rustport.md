@@ -28,3 +28,15 @@ Headless Chrome with SwiftShader on an Intel Core i7-13620H was sampled at idle 
 | 390 × 844 | 22 / 5.00 | 4.40 | 16 | 78,264 |
 
 Both samples missed the requested frame-rate targets. The machine also has an RTX 4050 Laptop GPU, which was not used for these samples. Hardware-accelerated profiling, foot-contact measurements, full glTF validation, exhaustive multi-tab and context-loss tests, and a preview reel remain outstanding. The harbor and character are stylized approximations of the references.
+
+## Turbine hall preview
+
+Open /rustport-lab for the isolated phase-one corner. Drag to orbit and use the effects toggle to compare rendering. The same hall and water components are used in the lesson world.
+
+The downloaded Poly Haven HDRI and PBR maps are recorded in public/rustport/CREDITS.md. Run node scripts/fetch-assets.mjs from the repository root to fetch them again. The original reference images are in docs/references.
+
+The screenshot comparison is in docs/screenshots/phase-1-comparison.png. The left side is the supplied reference and the right side is the browser preview. The preview has a brick facade, arched windows, gear emblem, chimneys, pipes, a curved asphalt approach and reflective water.
+
+The preview still differs substantially from the reference. The sky is pale and the HDRI horizon shows vegetation. The street and quay have less surface detail, and the skyline, bridge, and gantry composition are absent from the isolated scene. The existing surrounding world still uses the earlier simplified geometry and character. Phase one needs visual approval and further refinement before proceeding to character work.
+
+Verification on this checkout passed npm run lint, npm run typecheck, npm test (13 tests), and npm run build. Browser screenshots used Chrome with SwiftShader software rendering. Hardware performance has not been measured for this revision.

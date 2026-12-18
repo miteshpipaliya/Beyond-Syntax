@@ -1,26 +1,5 @@
 import { useRef, useState } from "react";
 import { stops } from "./routeData";
-import { samples, stationDistances } from "./geometry";
-const line = samples
-  .filter((_, i) => i % 3 === 0)
-  .map(({ p }, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[2].toFixed(1))
-  .join(" ");
-export function Trail({ current }: { current: number }) {
-  const end =
-    stationDistances[Math.min(current, stationDistances.length - 1)] ?? 0;
-  const completed = samples
-    .filter((v, i) => v.s <= end && i % 3 === 0)
-    .map(
-      ({ p }, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[2].toFixed(1),
-    )
-    .join(" ");
-  return (
-    <g fill="none">
-      <path d={line} stroke="#aab3b7" strokeWidth="2.5" strokeDasharray="5 5" />
-      <path d={completed} stroke="#baff00" strokeWidth="3" />
-    </g>
-  );
-}
 export function MapLand() {
   return (
     <g>
@@ -79,20 +58,8 @@ export function MapLand() {
       ))}
       <rect x="325" y="6" width="150" height="12" fill="#72818a" />
       <rect x="516" y="12" width="38" height="56" fill="#9b5d42" />
-      <path
-        d={line}
-        fill="none"
-        stroke="#222b32"
-        strokeWidth="12"
-        strokeLinejoin="round"
-      />
-      <path
-        d={line}
-        fill="none"
-        stroke="#77828a"
-        strokeWidth="8"
-        strokeLinejoin="round"
-      />
+      <rect x="475" y="6" width="48" height="12" fill="#77828a" />
+      <rect x="500" y="-250" width="10" height="262" fill="#77828a" />
     </g>
   );
 }
@@ -171,7 +138,6 @@ export function RouteMap({
         onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
       >
         <MapLand />
-        <Trail current={current} />
         {stops.map((s, i) => (
           <g
             key={s.id}
@@ -226,7 +192,7 @@ export function RouteMap({
         >
           −
         </button>
-        <button onClick={fit}>Fit route</button>
+        <button onClick={fit}>Fit district</button>
         <button
           onClick={() => change([player[0] - 160, player[2] - 80, 320, 160])}
         >

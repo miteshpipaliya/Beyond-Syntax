@@ -21,7 +21,7 @@ import {
 } from "./routeData";
 import { restDistance, sample } from "./geometry";
 import { takeReceipt, clearReceipt } from "./receipt";
-import { RouteMap, MapLand, Trail } from "./RouteMap";
+import { RouteMap, MapLand } from "./RouteMap";
 import type { Ride, SceneControl } from "./World";
 import type { Phase } from "./timeline";
 
@@ -532,7 +532,6 @@ export default function Rustport({
                 <svg ref={mini} viewBox="-65 -42 130 84" aria-hidden="true">
                   <g data-geography="">
                     <MapLand />
-                    <Trail current={index < 0 ? stops.length : stopIndex} />
                     {stops.map((s, i) => (
                       <circle
                         key={s.id}
