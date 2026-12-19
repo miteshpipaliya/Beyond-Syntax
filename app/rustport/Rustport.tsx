@@ -19,9 +19,12 @@ import {
   currentIndex,
   practiceUnlocked,
 } from "./routeData";
-import { restDistance, sample } from "./geometry";
+import { restDistance, stationDistances } from "./geometry";
+import { LoadingCity } from "./LoadingCity";
+import { TouchControls } from "./player/TouchControls";
 import { takeReceipt, clearReceipt } from "./receipt";
-import { RouteMap, MapLand } from "./RouteMap";
+import { RouteMap } from "./RouteMap";
+import { CityMap } from "./map/CityMap";
 import type { Ride, SceneControl } from "./World";
 import type { Phase } from "./timeline";
 
@@ -67,6 +70,7 @@ export default function Rustport({
   const [ready, R] = useState(false),
     [failed, F] = useState(false),
     [retry, T] = useState(0);
+  const [search, searchStops] = useState("");
   const [chapter, C] = useState("all"),
     [detail, D] = useState(false),
     [checked, Q] = useState(""),
@@ -83,15 +87,19 @@ export default function Rustport({
     position = useRef(restDistance(stopIndex));
   const target = useRef(stopIndex),
     marker = useRef<HTMLDivElement>(null),
-    mini = useRef<SVGSVGElement>(null);
+    mapPosition = position;
   const look = useRef({ x: 0, y: 0 }),
     drag = useRef<{ x: number; y: number } | null>(null);
   const initialized = useRef(false),
     receipt = useRef<ReturnType<typeof takeReceipt>>(undefined);
+  const manual = useRef(false);
   const live = useRef({ u, d, index, map });
   live.current = { u, d, index, map };
   paused.current = map;
   const onDone = useCallback(() => {
+    if(manual.current){
+      manual.current=false;ride.current=null;P("Idle");D(true);M(true);return;
+    }
     const state = live.current,
       r = receipt.current;
     if (
@@ -183,7 +191,7 @@ export default function Rustport({
   }, [u, d, index]);
   useEffect(() => {
     if (ready || failed) return;
-    const timer = setTimeout(onLost, 12000);
+    const timer = setTimeout(onLost, 60000);
     return () => clearTimeout(timer);
   }, [ready, failed, retry, onLost]);
   useEffect(() => {
@@ -232,6 +240,7 @@ export default function Rustport({
     }
   }, [u.id, index]);
   function cancel() {
+    manual.current = false;
     receipt.current = undefined;
     ride.current = null;
     P("Idle");
@@ -267,14 +276,23 @@ export default function Rustport({
     if (!ride.current) return;
     ride.current.elapsed = 100000;
   }
+  function travel(i:number,autoRun:boolean) {
+    cancel();target.current=i;
+    if(autoRun){
+      manual.current=true;
+      ride.current={from:position.current,to:stationDistances[i],full:true,elapsed:0,done:false};
+      P("Confirmed");
+    } else position.current=stationDistances[i];
+    M(false);D(false);
+  }
   const control: SceneControl = {
     ride,
     paused,
     position,
     target,
     marker,
-    mini,
     look,
+    onInteract:()=>inspect(target.current),
     onPhase: P,
     onDone,
     onReady,
@@ -302,7 +320,6 @@ export default function Rustport({
     const s = stops[i];
     return s.kind === "lesson" ? names[s.index] : s.title;
   };
-  const player = sample(position.current);
   const renderDetail = () => (
     <div className="rpDetail">
       <small>
@@ -315,6 +332,10 @@ export default function Rustport({
       <p>
         {stop.kind === "lesson" ? "15 min · +" + brand.xp + " XP" : stop.prompt}
       </p>
+      {unlocked && <div className="rpTravel">
+        <button onClick={()=>travel(selected,true)}>Auto-run</button>
+        <button onClick={()=>travel(selected,false)}>Fast travel</button>
+      </div>}
       {!unlocked ? (
         <>
           <p>Complete the preceding lesson to unlock this stop.</p>
@@ -446,25 +467,16 @@ export default function Rustport({
           }}
           onPointerMove={(e) => {
             if (drag.current) {
-              look.current = {
-                x: Math.max(
-                  -0.52,
-                  Math.min(0.52, (e.clientX - drag.current.x) * 0.003),
-                ),
-                y: Math.max(
-                  -0.17,
-                  Math.min(0.17, (e.clientY - drag.current.y) * 0.003),
-                ),
-              };
+              look.current.x += (e.clientX-drag.current.x)*.003;
+              look.current.y += (e.clientY-drag.current.y)*.003;
+              drag.current={x:e.clientX,y:e.clientY};
             }
           }}
           onPointerUp={() => {
             drag.current = null;
-            look.current = { x: 0, y: 0 };
           }}
           onPointerCancel={() => {
             drag.current = null;
-            look.current = { x: 0, y: 0 };
           }}
         >
           {!failed && (
@@ -472,6 +484,8 @@ export default function Rustport({
               <World control={control} onLost={onLost} />
             </SceneBoundary>
           )}
+          {!ready && !failed && <LoadingCity />}
+          {ready && !failed && <TouchControls />}
           {failed && (
             <div className="rpFallback">
               <h2>Harbor view unavailable</h2>
@@ -503,7 +517,7 @@ export default function Rustport({
                   <>
                     <strong>
                       0{lesson + 1} ·{" "}
-                      {lesson === 2 ? "Ownership" : names[lesson]}
+                      {names[lesson]}
                     </strong>
                     <small>
                       {names[lesson]} · 15 min · +{brand.xp} XP
@@ -529,25 +543,7 @@ export default function Rustport({
                 onClick={() => M(true)}
                 aria-label="Open route map"
               >
-                <svg ref={mini} viewBox="-65 -42 130 84" aria-hidden="true">
-                  <g data-geography="">
-                    <MapLand />
-                    {stops.map((s, i) => (
-                      <circle
-                        key={s.id}
-                        cx={s.anchor[0]}
-                        cy={s.anchor[2]}
-                        r="2.3"
-                        fill={i === target.current ? "#ff8500" : "#baff00"}
-                      />
-                    ))}
-                  </g>
-                  <path
-                    d="M 0 -8 L -6 6 L 0 3 L 6 6 Z"
-                    fill="white"
-                    data-player=""
-                  />
-                </svg>
+                <div className="rpRadar" aria-hidden="true"><CityMap position={mapPosition} selected={selected} current={stopIndex} choose={choose} radar /></div>
                 <span>Open map · M</span>
               </button>
             </>
@@ -580,7 +576,7 @@ export default function Rustport({
                 current={index < 0 ? stops.length : stopIndex}
                 selected={selected}
                 choose={choose}
-                player={player}
+                position={position}
               />
               <div className="rpIndex">
                 <select
@@ -592,9 +588,10 @@ export default function Rustport({
                   <option value="0">Foundations</option>
                   <option value="1">Applied skills</option>
                 </select>
+                <input aria-label="Search stops" placeholder="Search stops" value={search} onChange={e=>searchStops(e.target.value)} />
                 {stops.map(
                   (s, i) =>
-                    (chapter === "all" || s.chapter === Number(chapter)) && (
+                    (chapter === "all" || s.chapter === Number(chapter)) && title(i).toLowerCase().includes(search.toLowerCase()) && (
                       <button
                         key={s.id}
                         className={selected === i ? "rpSelected" : ""}
@@ -651,3 +648,5 @@ export default function Rustport({
     </section>
   );
 }
+
+
