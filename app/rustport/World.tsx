@@ -4,9 +4,12 @@ import { Physics } from "@react-three/rapier";
 import { Suspense, useEffect, useRef, type RefObject } from "react";
 import { Lighting } from "./world/Lighting";
 import { City } from "./world/City";
+import { Cargo } from "./world/Cargo";
 import { Colliders } from "./world/Colliders";
+import { sample } from "./geometry";
 import { Car } from "./vehicle/Car";
 import { Player } from "./player/Player";
+import { Life } from "./world/Life";
 import { Effects } from "./world/Effects";
 import { stops } from "./routeData";
 import type { Phase } from "./timeline";
@@ -31,14 +34,15 @@ export default function World({control,onLost}:{control:SceneControl;onLost:()=>
         e.preventDefault();gl.domElement.dispatchEvent(new CustomEvent("rustport-lost",{bubbles:true}));
       })}>
       <Lighting />
-      <Suspense fallback={null}><City position={control.position} /></Suspense>
+      <Suspense fallback={null}><City position={control.position} /><Life /></Suspense>
       {stops.map(s=><mesh key={s.id} rotation={[-Math.PI/2,0,0]} position={[s.anchor[0],2.08,s.anchor[2]]}>
         <ringGeometry args={[1.05,1.24,32]} /><meshBasicMaterial color="#ff8500" />
       </mesh>)}
       <Suspense fallback={null}>
         <Physics timeStep={1/60} interpolate paused={control.paused.current} gravity={[0,-9.81,0]}>
           <Colliders />
-          <Car />
+          <Cargo />
+          <Car start={sample(control.position.current)} />
           <Player control={control} />
         </Physics>
       </Suspense>
@@ -46,5 +50,8 @@ export default function World({control,onLost}:{control:SceneControl;onLost:()=>
     </Canvas>
   </div>;
 }
+
+
+
 
 

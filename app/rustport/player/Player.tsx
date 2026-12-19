@@ -162,6 +162,7 @@ export function Player({control}:{control:SceneControl}) {
     const c=live.current,b=body.current;if(!b)return;
     const dt=Math.min(.05,delta),p=b.translation();
     const state=rustportStore.getState();
+    if(c.marker.current){const d=c.marker.current.dataset;d.x=String(p.x);d.y=String(p.y);d.z=String(p.z);d.yaw=String(yaw.current??0);d.grounded=String(grounded.current);d.mode=state.mode;d.carSpeed=String(state.carSpeed);d.carX=String(state.carPosition.x);d.carZ=String(state.carPosition.z);}
     if(state.mode==="vehicle"){
       const forward=new THREE.Vector3(0,0,1).applyQuaternion(state.carRotation);
       const eye=state.carPosition.clone().addScaledVector(forward,-6);eye.y+=2.6;
@@ -199,6 +200,8 @@ export function Player({control}:{control:SceneControl}) {
     <group ref={model} position={[0,-.875,0]}><CharacterRig motion={motion} onReady={control.onReady} /></group>
   </RigidBody>;
 }
+
+
 
 
 

@@ -60,6 +60,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.183.0",
+    "@types/yuka": "0.7.4",
     "@typescript-eslint/parser": "^8",
     "eslint": "^9",
     "prettier": "^3",
