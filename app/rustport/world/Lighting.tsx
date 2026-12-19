@@ -3,6 +3,7 @@ import { Environment } from "@react-three/drei";
 import { Suspense, useEffect, useRef } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { Sky } from "./Sky";
 
 export function Lighting() {
   const { gl, scene } = useThree();
@@ -20,9 +21,10 @@ export function Lighting() {
   }, [gl]);
   return <>
     <color attach="background" args={["#e9b995"]} />
-    <fog attach="fog" args={["#e9b995", 220, 1100]} />
+    <fog attach="fog" args={["#e9b995", 650, 2300]} />
+    <Sky />
     <Suspense fallback={null}>
-      <Environment files="/rustport/hdri/industrial_sunset_02-environment.hdr" background environmentIntensity={0.65} backgroundIntensity={0.85} />
+      <Environment files="/rustport/hdri/industrial_sunset_02-environment.hdr" environmentIntensity={0.65} />
     </Suspense>
     <directionalLight ref={sun} position={[430, 48, 55]} color="#ffd1a0" intensity={2.5}
       castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-65}

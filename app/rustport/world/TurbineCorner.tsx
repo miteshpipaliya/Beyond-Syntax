@@ -65,7 +65,7 @@ function Water() {
     <meshPhysicalMaterial color="#246c79" normalMap={normal} normalScale={[.07,.07]} roughness={.3} metalness={.3} />
   </mesh>;
 }
-export function TurbineCorner() {
+export function TurbineCorner({ landmarkOnly = false }: { landmarkOnly?: boolean }) {
   const ids = ["brick_wall_08","brushed_concrete_03","asphalt_04","rusty_metal_02","ceramic_roof_01","brick_pavement_02"];
   const maps = useTexture(ids.flatMap(id => ["color","normal","roughness","ao"].map(k => `/rustport/textures/${id}-${k}.jpg`)));
   const mats = useMemo(() => {
@@ -108,8 +108,9 @@ export function TurbineCorner() {
   const ring = useMemo(() => new THREE.TorusGeometry(1.7,.27,10,48), []);
   const letter = useLetter();
   return <>
-    <Water />
+    {!landmarkOnly && <Water />}
     {/* Quay, pavement and roadway meet the existing bridge approach. */}
+    {!landmarkOnly && <>
     <Block p={[724,.08,65]} size={[450,2,174]} mat={mats.concrete} />
     <Block p={[488,.04,12]} size={[44,2,20]} mat={mats.concrete} />
     <Block p={[518,1.1,40]} size={[10,.26,66]} mat={mats.paving} />
@@ -126,6 +127,7 @@ export function TurbineCorner() {
       <mesh position={[0,5.65,-.6]} rotation={[Math.PI/2,0,0]} material={mats.steel}><cylinderGeometry args={[.09,.09,1.4,10]} /></mesh>
       <mesh position={[0,5.6,-1.2]} material={glass}><sphereGeometry args={[.28,12,8]} /></mesh>
     </group>)}
+    </>}
     <group position={[517,1,12]} rotation={[0,-Math.PI/2,0]}>
       <mesh geometry={facade} material={mats.brick} castShadow receiveShadow />
       <Block p={[28,9.5,-35]} size={[56,19,.8]} mat={mats.brick} />
