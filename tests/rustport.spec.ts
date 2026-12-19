@@ -34,6 +34,7 @@ test("accepted Rust pass opens the next lesson and refresh stays there", async (
   await page.getByRole("radio", { name: "It retains ownership" }).check();
   await page.getByLabel("Parameter").selectOption("&str");
   await page.getByLabel("Argument").selectOption("&name");
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
   await page.getByRole("button", { name: "Submit work" }).click();
   await expect(page).toHaveURL(/\/learn\/rust\/1$/, { timeout: 20000 });
   await page.reload();

@@ -10,9 +10,10 @@ import { sample } from "./geometry";
 import { Car } from "./vehicle/Car";
 import { Player } from "./player/Player";
 import { Life } from "./world/Life";
+import { RenderQuality } from "./world/RenderQuality";
 import { Effects } from "./world/Effects";
 import { stops } from "./routeData";
-import type { Phase } from "./timeline";
+import type { Phase } from "./phase";
 
 export type Ride={finish?:boolean;from:number;to:number;full:boolean;elapsed:number;done:boolean};
 export type SceneControl={
@@ -33,7 +34,7 @@ export default function World({control,onLost}:{control:SceneControl;onLost:()=>
       onCreated={({gl})=>gl.domElement.addEventListener("webglcontextlost",e=>{
         e.preventDefault();gl.domElement.dispatchEvent(new CustomEvent("rustport-lost",{bubbles:true}));
       })}>
-      <Lighting />
+      <RenderQuality /><Lighting />
       <Suspense fallback={null}><City position={control.position} /><Life /></Suspense>
       {stops.map(s=><mesh key={s.id} rotation={[-Math.PI/2,0,0]} position={[s.anchor[0],2.08,s.anchor[2]]}>
         <ringGeometry args={[1.05,1.24,32]} /><meshBasicMaterial color="#ff8500" />
@@ -50,6 +51,7 @@ export default function World({control,onLost}:{control:SceneControl;onLost:()=>
     </Canvas>
   </div>;
 }
+
 
 
 

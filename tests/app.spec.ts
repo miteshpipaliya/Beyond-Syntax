@@ -373,6 +373,7 @@ test("navigation, theme, public preview and journey switching", async ({
   await expect(p.locator(".heat")).toHaveCount(0);
   await p.goto("/learn/agents");
   await click(p, "List view");
+  await expect(p.locator(".list #n0")).toBeVisible();
   await p.reload();
   await expect(p.locator(".list #n0")).toContainText("Python slicing");
   await p.goto("/home");

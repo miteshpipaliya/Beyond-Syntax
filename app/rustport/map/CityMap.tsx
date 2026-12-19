@@ -21,7 +21,7 @@ function Pins({selected,current,choose}:Omit<Props,"position">) {
     </Html>}
   </group>)}</>;
 }
-function View({position,selected,radar,fit}:{position:RefObject<number>;selected:number;radar:boolean;fit:number}) {
+function View({position,selected,radar,fit,zoom}:{position:RefObject<number>;selected:number;radar:boolean;fit:number;zoom:number}) {
   const controls=useRef<MapControlsImpl>(null);
   const {size}=useThree();
   const goal=useRef<THREE.Vector3|null>(null);
@@ -32,6 +32,8 @@ function View({position,selected,radar,fit}:{position:RefObject<number>;selected
     previous.current=selected;goal.current=new THREE.Vector3(...stops[selected].anchor);
   },[selected,radar]);
   useEffect(()=>{if(fit>0)goal.current=new THREE.Vector3(470,0,-60);},[fit]);
+  const oldZoom=useRef(zoom);
+  useEffect(()=>{if(oldZoom.current!==zoom && controls.current){const cam=controls.current.object as THREE.OrthographicCamera;cam.zoom=THREE.MathUtils.clamp(cam.zoom*Math.pow(1.5,zoom-oldZoom.current),.15,8);cam.updateProjectionMatrix();oldZoom.current=zoom;}},[zoom]);
   useFrame(({camera})=>{
     if(radar) {
       const state=rustportStore.getState(),fallback=sample(position.current),t=tangent(position.current);
@@ -66,8 +68,8 @@ function PlayerPin({position}:{position:RefObject<number>}) {
     <coneGeometry args={[1.8,4,3]} /><meshBasicMaterial color="white" />
   </mesh></group>;
 }
-export function CityMap(props:Props & {radar?:boolean; fit?:number}) {
-  const {position,selected,current,choose,radar=false,fit=0}=props;
+export function CityMap(props:Props & {radar?:boolean; fit?:number; zoom?:number}) {
+  const {position,selected,current,choose,radar=false,fit=0,zoom=0}=props;
   return <Canvas orthographic camera={{zoom:radar?2.5:.5,near:.1,far:3000,position:[-140,210,170]}}
     dpr={1} gl={{antialias:true}} style={{width:"100%",height:"100%"}}>
     <color attach="background" args={["#287a8c"]} />
@@ -78,7 +80,8 @@ export function CityMap(props:Props & {radar?:boolean; fit?:number}) {
       {!radar && <Pins selected={selected} current={current} choose={choose} />}
       <PlayerPin position={position} />
     </Suspense>
-    <View position={position} selected={selected} radar={radar} fit={fit} />
+    <View position={position} selected={selected} radar={radar} fit={fit} zoom={zoom} />
   </Canvas>;
 }
+
 

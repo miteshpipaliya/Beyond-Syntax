@@ -149,22 +149,6 @@ export const distances = stops
 export function currentIndex(passes: Record<string, unknown>) {
   return lessonsOnRoute.findIndex((s) => !passes[s.id]);
 }
-export function mapTransform(width: number, height: number) {
-  const scale = Math.min(width / 1050, height / 360);
-  return {
-    scale,
-    x: (width - 1050 * scale) / 2 + 35 * scale,
-    y: (height - 360 * scale) / 2 + 260 * scale,
-    project: (x: number, z: number) => [
-      x * scale + ((width - 1050 * scale) / 2 + 35 * scale),
-      z * scale + ((height - 360 * scale) / 2 + 260 * scale),
-    ],
-    inverse: (x: number, y: number) => [
-      (x - ((width - 1050 * scale) / 2 + 35 * scale)) / scale,
-      (y - ((height - 360 * scale) / 2 + 260 * scale)) / scale,
-    ],
-  };
-}
 export function practiceUnlocked(stop: Stop, passes: Record<string, unknown>) {
   const i = stops.indexOf(stop);
   const prior = stops

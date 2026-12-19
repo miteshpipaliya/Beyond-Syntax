@@ -1,42 +1,29 @@
 # Rustport
 
-Rustport appears on the Rust overview. The six existing lessons retain their IDs, grading and prerequisites. Five optional practice stops save namespaced completion flags in the existing learner record and never award XP.
+Rustport is the interactive 3D district on the Rust overview at /learn/rust. It retains the six existing lesson IDs, prerequisites and grading. Five optional practice stops are available through the map.
 
-Use the route map or M to inspect stops. Escape closes the map. Drag the scene to look around. List view provides a keyboard-accessible alternative. A new accepted pass triggers a tab-local handoff to the next lesson. Skip run and reduced motion shorten the handoff. Full run is available in the map.
+## Run
 
-Set `NEXT_PUBLIC_RUSTPORT=off` before building or starting development to restore Factory.
+Install dependencies with npm ci, then run npm run dev. Open http://localhost:3000/learn/rust. Use NEXT_PUBLIC_RUSTPORT=off to restore the Factory view.
 
-The harbor, road, map and runner are generated locally from original geometry. No reference screenshots, external models or map tiles are shipped. The editable source is `scripts/generate-runners.mjs`. Run it with Node to regenerate the two skinned GLBs and motion manifest. The runner uses rigid vertex weights and six named clips. The desktop and mobile files are approximately 4.87 MB and 0.69 MB respectively before HTTP compression. Both load through Three.js GLTFLoader.
+## Controls
 
-The character is a stylized approximation. The asset lacks blended skin weights, detailed facial anatomy and baked foot contacts. Runtime foot-contact IK, measured stance drift and a full glTF validator report remain outstanding.
+- WASD or arrows move, Shift runs, Space jumps and C crouches.
+- Drag the scene to look. E interacts with the selected nearby stop or enters and exits the car.
+- M opens the 3D map and Escape closes it.
+- In the car, WASD drives, Space brakes and R resets the vehicle.
+- Touch devices have a movement stick, jump and run buttons. The list view provides a keyboard-accessible alternative.
 
-The route and timeline tests run with `npm test`. Browser tests use `npm run e2e` against a production server. Set `CHROME_PATH` to use an installed Chrome. WebGL failures offer retry and a direct lesson link.
+## Rendering and assets
+
+The world uses WebGL, a deterministic two-bank layout, instanced Blender building meshes, a procedural sky and water, Poly Haven textures, and a Quaternius-derived skinned player. The physics step is 60 Hz with interpolation. Harbor settings expose quality and night mode. The full map pauses the world render loop.
+
+The district and character are stylized approximations. See docs/rustport-package-a.md, docs/rustport-package-b.md and docs/rustport-package-c.md for acceptance gaps. The world has a road-graph auto-run rather than a baked Recast navmesh. Foot IK, full animation coverage, high-density traffic, audio and several landmark details remain incomplete.
 
 ## Verification
 
-The feature was developed from `34d0f61483f4428303b9d8d1ab8e269f0159b19e`. Node 24.22.3, Next 16.5.2, React 19.3.1, Three 0.183.2 and Fiber 9.8.2 were used. The matching Three types are 0.183.0.
+Run npm run lint, npm run typecheck, npm test and npm run build. Run npm run e2e against a running server, with CHROME_PATH set to an installed Chrome if needed. The headed GPU benchmark is node scripts/perf/gpu-bench.mjs. BENCH_URL can point it at a production server. It rejects software rendering. Screenshots are in docs/screenshots. Measurements and their limitations are in docs/perf-report.md.
 
-`npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run start` succeeded. The unit suite passed 13 tests. The production Chrome Playwright suite passed 23 tests. Both GLBs were parsed and played with GLTFLoader and AnimationMixer in the unit suite. A browser run exercised the Rust 1 to Rust 2 handoff with no page errors.
+## Rebuilding assets
 
-### Rendering measurements
-
-Headless Chrome with SwiftShader on an Intel Core i7-13620H was sampled at idle for approximately five seconds per viewport. These software-rendering measurements do not establish hardware GPU performance.
-
-| Viewport | Frames / seconds | FPS | Draw calls | Triangles |
-| --- | --- | --- | --- | --- |
-| 1672 × 941 | 9 / 5.24 | 1.72 | 43 | 99,936 |
-| 390 × 844 | 22 / 5.00 | 4.40 | 16 | 78,264 |
-
-Both samples missed the requested frame-rate targets. The machine also has an RTX 4050 Laptop GPU, which was not used for these samples. Hardware-accelerated profiling, foot-contact measurements, full glTF validation, exhaustive multi-tab and context-loss tests, and a preview reel remain outstanding. The harbor and character are stylized approximations of the references.
-
-## Turbine hall preview
-
-Open /rustport-lab for the isolated phase-one corner. Drag to orbit and use the effects toggle to compare rendering. The same hall and water components are used in the lesson world.
-
-The downloaded Poly Haven HDRI and PBR maps are recorded in public/rustport/CREDITS.md. Run node scripts/fetch-assets.mjs from the repository root to fetch them again. The original reference images are in docs/references.
-
-The screenshot comparison is in docs/screenshots/phase-1-comparison.png. The left side is the supplied reference and the right side is the browser preview. The preview has a brick facade, arched windows, gear emblem, chimneys, pipes, a curved asphalt approach and reflective water.
-
-The preview still differs substantially from the reference. The sky is pale and the HDRI horizon shows vegetation. The street and quay have less surface detail, and the skyline, bridge, and gantry composition are absent from the isolated scene. The existing surrounding world still uses the earlier simplified geometry and character. Phase one needs visual approval and further refinement before proceeding to character work.
-
-Verification on this checkout passed npm run lint, npm run typecheck, npm test (13 tests), and npm run build. Browser screenshots used Chrome with SwiftShader software rendering. Hardware performance has not been measured for this revision.
+Poly Haven downloads can be restored with node scripts/fetch-assets.mjs. The Blender building generator is scripts/blender/build_building_kit.py and the character generator is scripts/blender/prepare_character.py. The latter expects the licensed Quaternius source files described in CREDITS.md. See the scripts for arguments. Blender and the glTF Transform CLI are required for regeneration. The optimized runtime assets are checked in.

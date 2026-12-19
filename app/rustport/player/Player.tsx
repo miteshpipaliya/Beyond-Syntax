@@ -9,7 +9,7 @@ import { findPath, type NavPoint } from "../data/navigation";
 import { rustportStore } from "../state/store";
 import { CharacterRig, type Motion } from "./CharacterRig";
 import type { SceneControl } from "../World";
-import type { Phase } from "../timeline";
+import type { Phase } from "../phase";
 
 import { touchInput } from "./touchInput";
 export function Player({control}:{control:SceneControl}) {
@@ -190,7 +190,8 @@ export function Player({control}:{control:SceneControl}) {
       const v=new THREE.Vector3(a[0],a[1]+2.6,a[2]).project(camera);
       const w=window.innerWidth,h=window.innerHeight;
       marker.dataset.routeX=String(Math.round(p.x));marker.dataset.phase=lastPhase.current;
-      marker.style.visibility=v.z<1&&v.z>-1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2?"visible":"hidden";
+      marker.style.visibility="visible";
+      if(v.z>1){v.x=0;v.y=-.7;}
       marker.style.left=Math.max(110,Math.min(w-110,(v.x+1)*w/2))+"px";
       marker.style.top=Math.max(90,Math.min(h-110,(1-v.y)*h/2))+"px";
     }

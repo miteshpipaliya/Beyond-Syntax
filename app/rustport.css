@@ -443,3 +443,11 @@
 .rpStick,.rpTouch button{background:#101719c9;color:#e5ff83;border:1px solid #a8c634;border-radius:50%;display:grid;place-items:center;width:48px;height:48px;touch-action:none}
 .rpStick{width:92px;height:92px}
 @media(pointer:coarse){.rpTouch{display:flex}}
+
+.rpSettings,.rpHelp{position:relative;color:#e8edea;font-size:.82rem}
+.rpSettings summary,.rpHelp summary{cursor:pointer;background:#151b1d;border:1px solid #45504e;border-radius:8px;padding:.65rem .8rem;list-style:none}
+.rpSettings>div,.rpHelp>div{position:absolute;top:100%;left:0;min-width:205px;padding:.85rem;background:#151b1d;border:1px solid #45504e;border-radius:8px;z-index:12;box-shadow:0 6px 24px #0008}
+.rpSettings label{display:block;margin:.3rem 0}
+.rpSettings select{color:#fff;background:#273033;border:1px solid #68746f;border-radius:4px;padding:.2rem}
+.rpMarker{left:50%;top:38%}
+.rpMarker{visibility:visible}

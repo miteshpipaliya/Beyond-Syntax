@@ -38,6 +38,7 @@ test("illustrated demo, weekly plan, road selection and saved posts", async ({
   const post = p.locator(".discussion").first();
   await expect(post).toContainText("Why does borrowing");
   await post.getByText("Save", { exact: true }).click();
+  await expect(post.getByText("Saved", { exact: true })).toBeVisible();
   await p.goto("/saved");
   await expect(p.locator(".discussion")).toContainText("Why does borrowing");
 });
@@ -106,3 +107,4 @@ test("small screens keep the six studio views within the viewport", async ({
     ).toBeLessThanOrEqual(360);
   }
 });
+

@@ -1,13 +1,14 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
+import { rustportStore } from "../state/store";
 import * as THREE from "three";
 
 export function Sky() {
   const mesh=useRef<THREE.Mesh>(null);
   const material=useMemo(()=>new THREE.ShaderMaterial({
     side:THREE.BackSide,depthWrite:false,
-    uniforms:{sun:{value:new THREE.Vector3(-.94,.27,.19).normalize()}},
+    uniforms:{night:{value:0},sun:{value:new THREE.Vector3(-.94,.27,.19).normalize()}},
     vertexShader:`
       varying vec3 direction;
       void main(){
@@ -17,7 +18,7 @@ export function Sky() {
       }`,
     fragmentShader:`
       varying vec3 direction;
-      uniform vec3 sun;
+      uniform vec3 sun; uniform float night;
       float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float noise(vec2 p){
         vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -44,13 +45,15 @@ export function Sky() {
           vec3 cloudColor=mix(vec3(.65,.70,.77),vec3(1.,.70,.46),pow(s,5.));
           col=mix(col,cloudColor,mask*.83);
         }
+        col=mix(col,col*vec3(.035,.055,.13),night);
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   }),[]);
-  useFrame(({camera})=>{mesh.current?.position.copy(camera.position);});
+  useFrame(({camera})=>{mesh.current?.position.copy(camera.position);material.uniforms.night.value=rustportStore.getState().night?1:0;});
   return <mesh ref={mesh} material={material} renderOrder={-1000} frustumCulled={false}>
     <sphereGeometry args={[1200,32,16]} />
   </mesh>;
 }
+

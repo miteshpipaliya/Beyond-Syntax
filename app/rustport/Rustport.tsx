@@ -20,13 +20,14 @@ import {
   practiceUnlocked,
 } from "./routeData";
 import { restDistance, stationDistances } from "./geometry";
+import { Settings, ControlsHelp } from "./Settings";
 import { LoadingCity } from "./LoadingCity";
 import { TouchControls } from "./player/TouchControls";
 import { takeReceipt, clearReceipt } from "./receipt";
 import { RouteMap } from "./RouteMap";
 import { CityMap } from "./map/CityMap";
 import type { Ride, SceneControl } from "./World";
-import type { Phase } from "./timeline";
+import type { Phase } from "./phase";
 
 const World = dynamic(() => import("./World"), {
   ssr: false,
@@ -172,6 +173,7 @@ export default function Rustport({
       to = stops.findIndex((s) => s.id === "rust-" + r.target);
     if (from < 0 || to < 0) return;
     receipt.current = r;
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches){setTimeout(onDone,0);return;}
     position.current = restDistance(from);
     target.current = to;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -422,6 +424,7 @@ export default function Rustport({
   );
   return (
     <section className="rustport" aria-label="Rustport learning route">
+      <h1 className="sr-only">Rustport</h1>
       <div className="rpToolbar">
         <button onClick={() => M(true)}>
           <Map size={18} /> Route map
@@ -431,6 +434,7 @@ export default function Rustport({
         </button>
         <Link to="/learn">Journeys</Link>
         <button onClick={goCurrent}>Current lesson</button>
+        <Settings /><ControlsHelp />
       </div>
       {flag("list") ? (
         <div className="rpList">
@@ -506,7 +510,7 @@ export default function Rustport({
               )}
             </div>
           )}
-          {ready && !failed && (
+          {!failed && (
             <>
               <div className="rpMarker" ref={marker}>
                 {current < 0 ? (
@@ -517,7 +521,7 @@ export default function Rustport({
                   <>
                     <strong>
                       0{lesson + 1} ·{" "}
-                      {names[lesson]}
+                      {lesson === 2 ? "Ownership" : names[lesson]}
                     </strong>
                     <small>
                       {names[lesson]} · 15 min · +{brand.xp} XP
@@ -538,14 +542,14 @@ export default function Rustport({
                   "Heading to " + names[lesson]
                 )}
               </div>
-              <button
+              {ready && <button
                 className="rpMini"
                 onClick={() => M(true)}
                 aria-label="Open route map"
               >
                 <div className="rpRadar" aria-hidden="true"><CityMap position={mapPosition} selected={selected} current={stopIndex} choose={choose} radar /></div>
                 <span>Open map · M</span>
-              </button>
+              </button>}
             </>
           )}
           {notice && (
@@ -648,5 +652,11 @@ export default function Rustport({
     </section>
   );
 }
+
+
+
+
+
+
 
 
